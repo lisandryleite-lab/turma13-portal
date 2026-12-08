@@ -1,6 +1,6 @@
 // Gera o site de estudo offline (7º Pelotão — CFO PM 2026).
 //
-// Uso:  node estudo-offline/build.mjs <dados.json> [--sem-apostilas]
+// Uso:  node estudo-offline/build.mjs <dados.json> [--sem-apostilas] [--online] [--portal]
 //
 // <dados.json> é o export do portal (questões, mementos em texto, mídias),
 // tirado pela API logada como admin — ver estudo-offline/README.md.
@@ -110,7 +110,11 @@ for (const f of fs.readdirSync(dirMd).filter(f => f.endsWith(".md"))) {
 fs.rmSync(DIST, { recursive: true, force: true })
 fs.mkdirSync(DIST, { recursive: true })
 const pdf = {}
+// --portal: o site vai para public/estudo-7pel/ do próprio portal e os PDFs
+// apontam para os arquivos que o portal já serve (/mementos, /apostilas, /midias)
+const portal = args.includes("--portal")
 const copiar = (orig, destDir, arq) => {
+  if (portal) return "/" + path.relative(path.join(RAIZ, "public"), orig).split(path.sep).join("/")
   fs.mkdirSync(path.join(DIST, destDir), { recursive: true })
   fs.copyFileSync(orig, path.join(DIST, destDir, arq))
   return destDir + "/" + arq
@@ -151,11 +155,17 @@ const online = args.includes("--online")
 if (online) for (const d of ["mementos", "apostilas", "mapas"]) fs.rmSync(path.join(DIST, d), { recursive: true, force: true })
 
 const saida = {
-  gerado: new Date().toLocaleDateString("pt-BR"), online,
+  gerado: new Date().toLocaleDateString("pt-BR"), online, portal,
   disciplinas, titMod, mem, pdf, provas, q: questoes,
 }
 fs.writeFileSync(path.join(DIST, "dados.js"), "window.DADOS=" + JSON.stringify(saida) + ";\n")
 fs.copyFileSync(path.join(AQUI, "index.html"), path.join(DIST, "index.html"))
+if (portal) {
+  const destino = path.join(RAIZ, "public", "estudo-7pel")
+  fs.mkdirSync(destino, { recursive: true })
+  for (const f of ["index.html", "dados.js"]) fs.copyFileSync(path.join(DIST, f), path.join(destino, f))
+  console.log("portal: public/estudo-7pel/ atualizado (abre em /7pel)")
+}
 
 const kb = f => (fs.statSync(path.join(DIST, f)).size / 1024).toFixed(0) + " KB"
 console.log(`disciplinas: ${disciplinas.length} · questões: ${questoes.length} · provas: ${provas.map(p => p.id + "(" + p.qs.length + ")").join(", ")}`)

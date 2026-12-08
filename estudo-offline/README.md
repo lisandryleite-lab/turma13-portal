@@ -14,10 +14,18 @@ banco de questões (resolver e simulado), provas antigas e simulador de nota.
    node estudo-offline/build.mjs estudo-offline/dados-portal.json                  # completo (com apostilas)
    node estudo-offline/build.mjs estudo-offline/dados-portal.json --sem-apostilas  # leve
    node estudo-offline/build.mjs estudo-offline/dados-portal.json --online --sem-apostilas  # artefato (sem PDFs)
+   node estudo-offline/build.mjs estudo-offline/dados-portal.json --portal         # dentro do portal
    ```
 
    A saída fica em `estudo-offline/dist/`. Para distribuir, compacte a pasta
    inteira; o aluno extrai e abre o `index.html`.
+
+   Com `--portal`, o `index.html` e o `dados.js` vão também para
+   `public/estudo-7pel/` e os PDFs apontam para os arquivos que o portal já
+   serve (`/mementos`, `/apostilas`, `/midias`). No ar, o site abre em
+   **/7pel** (redirect em `next.config.ts`), exige o login do portal e tem o
+   ladrilho "7º Pelotão" na tela Início. Rode de novo sempre que entrar prova
+   nova e faça o deploy.
 
 ## Acrescentar uma prova nova
 

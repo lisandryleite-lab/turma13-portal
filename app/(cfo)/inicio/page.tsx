@@ -18,9 +18,25 @@ const cards: {
   href: string
   bg: Tile
   externo?: boolean
+  /** página estática em public/ (fora do App Router): link comum, sem <Link> */
+  estatico?: boolean
   nota?: string
   icon: React.ReactNode
 }[] = [
+  {
+    label: "7º Pelotão",
+    href: "/7pel",
+    nota: "Estudo · Provas · Notas",
+    bg: "olive",
+    estatico: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" />
+        <path d="M22 10v6" />
+        <path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" />
+      </svg>
+    ),
+  },
   {
     label: "Ranking",
     href: "/ranking",
@@ -189,6 +205,13 @@ function CardTile({ card }: { card: (typeof cards)[number] }) {
   if (card.externo) {
     return (
       <a href={card.href} target="_blank" rel="noopener noreferrer" style={wrapStyle}>
+        {inner}
+      </a>
+    )
+  }
+  if (card.estatico) {
+    return (
+      <a href={card.href} style={wrapStyle}>
         {inner}
       </a>
     )

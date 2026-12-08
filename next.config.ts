@@ -11,6 +11,9 @@ const nextConfig: NextConfig = {
     return [
       { source: "/calendario", destination: "/inicio", permanent: false },
       { source: "/psicologia", destination: "/inicio", permanent: false },
+      // Site de estudo do 7º Pelotão (estudo-offline/, gerado com --portal em public/estudo-7pel/)
+      { source: "/7pel", destination: "/estudo-7pel/index.html", permanent: false },
+      { source: "/estudo-7pel", destination: "/estudo-7pel/index.html", permanent: false },
     ];
   },
   async headers() {

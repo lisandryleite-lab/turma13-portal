@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Portal CFO 2026 · Estudo 7º Pelotão</title>
+<title>Portal CFO 2026 · 7º Pelotão</title>
 <meta name="claude:search" content="Site de estudo offline do CFO PM 2026 para o 7º Pelotão: mementos e apostilas por disciplina, banco de questões com resolução comentada e simulado cronometrado, provas antigas para resolver e corrigir, e simulador de nota com média por disciplina, avaliação final e MGC. Mesmo visual do Portal CFO 2026: fundo creme, títulos em serifa oliva e ladrilhos de ícone oliva e dourado na navegação.">
 <style>
 /* VOICE everyday: caderno de estudo do aluno-oficial, firme e organizado
@@ -143,6 +143,9 @@ textarea{min-height:110px;resize:vertical}
 .x{border:0;background:none;color:var(--mut);cursor:pointer;font-size:14px;min-height:36px;padding:0 6px}
 .x:hover{color:var(--err)}
 .nota{font-size:13px;color:var(--mut);margin-top:24px}
+.dedica{margin:-6px 0 20px;padding:10px 14px;border-left:3px solid var(--gold);background:var(--ouro-bg);border-radius:0 12px 12px 0;font:italic 15px/1.45 var(--serif);color:var(--ink)}
+.dedica b{font-style:normal;color:var(--azul2)}
+.top .kick a{color:inherit;text-decoration:none}
 @media(max-width:860px){.sim{grid-template-columns:minmax(0,1fr)}.boletim{position:static;order:-1}}
 @media(max-width:600px){.top{padding-top:24px}nav{gap:14px 10px}nav a{width:76px;font-size:13px}nav a .ic{width:64px;height:64px;border-radius:18px}nav a .ic svg{width:28px;height:28px}nav a small{display:none}.res{grid-template-columns:minmax(0,1fr)}.memento .md-table{font-size:13px}}
 @media(prefers-reduced-motion:reduce){.card,nav a .ic{transition:none}.card:hover,nav a:hover .ic{transform:none}}
@@ -150,8 +153,8 @@ textarea{min-height:110px;resize:vertical}
 </head>
 <body>
 <header class="top">
-  <p class="kick">Portal CFO 2026 · 7º Pelotão</p>
-  <h1>Estudo do 7º Pelotão</h1>
+  <p class="kick"><a id="voltar-portal" class="hide" href="/inicio">← </a>Portal CFO 2026 · Estudo</p>
+  <h1>7º Pelotão</h1>
   <p id="sub">Mementos, questões, provas antigas e simulador de nota. Funciona sem internet.</p>
   <nav id="nav" aria-label="Seções">
     <a href="#disciplinas" data-v="disciplinas"><span class="ic"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg></span>Mementos</a>
@@ -196,7 +199,8 @@ for (const q of D.q) (porDisc[q.m] ||= []).push(q)
 const tituloMod = (m, mo) => mo ? (D.titMod[m]?.[mo] || (/^\d+$/.test(mo) ? "Módulo " + mo : mo)) : "Geral"
 const TIPO = { certo_errado: "Certo ou errado", multipla: "Múltipla escolha", dissertativa: "Dissertativa" }
 
-$("#sub").textContent = `${D.q.length.toLocaleString("pt-BR")} questões · ${D.disciplinas.length} disciplinas · ${D.provas.length} provas antigas. Funciona sem internet. Material atualizado em ${D.gerado}.`
+if (D.portal) $("#voltar-portal").classList.remove("hide")
+$("#sub").textContent = `${D.q.length.toLocaleString("pt-BR")} questões · ${D.disciplinas.length} disciplinas · ${D.provas.length} provas antigas.${D.portal ? "" : " Funciona sem internet."} Material atualizado em ${D.gerado}.`
 
 // ── Markdown dos mementos (mesmo renderizador do portal, lib/markdown.ts) ──
 function inl(s) { let t = esc(s); t = t.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>"); t = t.replace(/(^|[^*])\*([^*]+)\*/g, "$1<em>$2</em>"); return t.replace(/`([^`]+)`/g, "<code>$1</code>") }
@@ -289,6 +293,7 @@ const estado = { f: { m: "", mo: "", t: "", st: "", q: "" }, pag: 0, sim: null, 
 function vDisciplinas() {
   const resp = Object.keys(RESP).filter(id => QI.has(id)), acertos = resp.filter(id => RESP[id][1]).length
   $("#v-disciplinas").innerHTML = `<h2>Disciplinas</h2><p class="lead">Escolha a matéria para ler o memento, abrir as apostilas e mapas mentais ou resolver as questões dela.</p>
+  <p class="dedica">Mementos dedicados ao <b>01 da Turma 2, MACIEL</b>, nossa referência.</p>
   <div class="stats"><div class="stat"><b>${D.q.length.toLocaleString("pt-BR")}</b><span>questões no banco</span></div>
   <div class="stat"><b>${resp.length.toLocaleString("pt-BR")}</b><span>já respondidas por você</span></div>
   <div class="stat"><b>${resp.length ? Math.round(acertos / resp.length * 100) + "%" : "–"}</b><span>de acerto</span></div>
@@ -317,7 +322,7 @@ function vDisc(s) {
     const bloco = (t, arr) => arr?.length ? `<h3>${t}</h3><div class="pdfs">${arr.map(x => `<${tag} class="pdf" ${D.online ? "" : `href="${esc(x.f)}" target="_blank" rel="noopener"`}><span class="ic">PDF</span><span><b>${esc(x.l)}</b><small>${esc(x.f.split("/").pop())}</small></span></${tag}>`).join("")}</div>` : ""
     corpo = (D.online ? `<div class="fb mod" style="margin-bottom:6px">Nesta versão online os PDFs aparecem só na lista. Eles estão na versão para baixar (ZIP), que funciona sem internet.</div>` : "")
       + bloco("Mementos", p.memento) + bloco("Apostilas", p.apostila) + bloco("Mapas mentais", p.mapa)
-      + (D.online ? "" : `<p class="nota">Os PDFs abrem no leitor do aparelho. No celular, se não abrir, extraia o ZIP inteiro antes.</p>`)
+      + (D.online || D.portal ? "" : `<p class="nota">Os PDFs abrem no leitor do aparelho. No celular, se não abrir, extraia o ZIP inteiro antes.</p>`)
   } else {
     const mods = [...new Set(qs.map(q => q.mo))]
     corpo = `<div class="acoes"><span class="cnt">${qs.length} questões em ${mods.length} módulos</span><button class="btn p" data-ir-q="${esc(s)}|">Resolver todas</button></div>
