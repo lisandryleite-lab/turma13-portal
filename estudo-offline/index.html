@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portal CFO 2026 · Estudo 7º Pelotão</title>
+<meta name="claude:search" content="Site de estudo offline do CFO PM 2026 para o 7º Pelotão: mementos e apostilas por disciplina, banco de questões com resolução comentada e simulado cronometrado, provas antigas para resolver e corrigir, e simulador de nota com média por disciplina, avaliação final e MGC. Mesmo visual do Portal CFO 2026: fundo creme, títulos em serifa oliva e ladrilhos de ícone oliva e dourado na navegação.">
+<style>
+/* VOICE everyday: caderno de estudo do aluno-oficial, firme e organizado
+   IDEA a mesma casa do Portal CFO 2026: fundo creme, títulos em serifa oliva, ladrilhos de ícone oliva/dourado como na tela Início
+   PICTURE os ladrilhos do /inicio viram a navegação; cartões de disciplina, folha de prova e boletim com MGC grande
+   COLOUR tokens do portal (app/(cfo)): canvas #faf9f5, surface #f0ece0, oliva #3a4a3a, dourado #b5933f, tinta #2b2a27, vermelho #7a2e2e
+   TYPE Georgia (serifa do portal, --serif-cfo) nos títulos e números; fonte do sistema no texto
+   LAYOUT cabeçalho central com ladrilhos; conteúdo até 1180px; no celular os ladrilhos encolhem e tudo empilha */
+:root{color-scheme:light dark;
+--bg:light-dark(#faf9f5,#1b1c19);--ink:light-dark(#2b2a27,#ebe7db);--mut:light-dark(#6b6960,#a8a497);
+--oliva:light-dark(#3a4a3a,#3f5240);--azul:var(--oliva);--azul2:light-dark(#3a4a3a,#b4c8ae);
+--gold:#b5933f;--ouro:light-dark(#8a6d28,#d2b46a);--ouro-bg:light-dark(#f4ecd6,#2c2719);
+--sup:light-dark(#f0ece0,#25261f);--lin:light-dark(#e2dbc8,#3a3b32);
+--ok:light-dark(#2f6b3f,#8fcf9c);--ok-bg:light-dark(#e7f0e4,#1a2c1d);--err:light-dark(#7a2e2e,#e39a90);--err-bg:light-dark(#f6e6e2,#36201d);
+--serif:Georgia,Cambria,"Times New Roman",serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.15;margin:0;color:var(--azul2)}
+.top{padding:34px max(4vw,16px) 26px;text-align:center;border-bottom:1px solid var(--lin)}
+.top .kick{font:600 12px/1 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ouro);margin:0 0 10px}
+.top h1{font-size:clamp(26px,4vw,32px)}
+.top p{margin:8px auto 0;color:var(--mut);font-size:14px;max-width:640px}
+nav{display:flex;justify-content:center;flex-wrap:wrap;gap:18px 26px;margin:26px auto 0;max-width:760px}
+nav a{display:flex;flex-direction:column;align-items:center;gap:10px;width:112px;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;text-align:center}
+nav a .ic{width:96px;height:96px;border-radius:24px;display:grid;place-items:center;background:var(--oliva);color:#faf9f5;border:1px solid var(--gold);box-shadow:0 6px 18px rgba(43,42,39,.12);transition:transform .15s,box-shadow .15s}
+nav a:nth-child(even) .ic{background:var(--gold)}
+nav a:hover .ic{transform:translateY(-2px);box-shadow:0 10px 22px rgba(43,42,39,.18)}
+nav a.on .ic{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--gold),0 6px 18px rgba(43,42,39,.12)}
+nav a.on{color:var(--azul2)}
+nav a small{display:block;font-weight:500;font-size:11.5px;color:var(--ouro);margin-top:-6px}
+main{max-width:1180px;margin:auto;padding:28px max(4vw,16px) 40px}
+footer{text-align:center;color:var(--mut);font-size:13px;padding:22px 16px 34px;border-top:1px solid var(--lin)}
+.hide{display:none!important}
+h2{font-size:clamp(26px,3.2vw,32px);margin-bottom:6px}
+h3{font-size:21px;margin:18px 0 8px}
+.lead{color:var(--mut);margin:0 0 18px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:10px;margin:0 0 20px}
+.stat{background:var(--sup);border:1px solid var(--lin);border-radius:14px;padding:12px 14px}
+.stat b{display:block;font:600 30px/1.1 var(--serif);color:var(--azul2)}
+.stat span{font-size:13px;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.card{display:block;text-decoration:none;color:inherit;background:var(--bg);border:1px solid var(--lin);border-radius:16px;padding:14px 16px;transition:border-color .15s,transform .15s}
+.card:hover{border-color:var(--gold);transform:translateY(-2px)}
+.card .sg{font:600 22px/1.1 var(--serif);color:var(--azul2)}
+.card .nm{font-weight:600;margin:4px 0 8px;font-size:15px;line-height:1.3}
+.tags{display:flex;flex-wrap:wrap;gap:5px}
+.tag{font-size:12.5px;padding:2px 8px;border-radius:99px;background:var(--sup);color:var(--mut);white-space:nowrap}
+.tag.g{background:var(--ouro-bg);color:var(--ouro)}
+.bar{height:6px;background:var(--sup);border-radius:9px;margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 16px;border-bottom:1px solid var(--lin)}
+.tabs button{border:0;background:none;color:var(--mut);font:600 15px system-ui,sans-serif;padding:10px 14px;border-bottom:3px solid transparent;cursor:pointer;min-height:44px}
+.tabs button.on{color:var(--ink);border-color:var(--gold)}
+.btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--lin);background:var(--bg);color:var(--ink);font:600 15px system-ui,sans-serif;cursor:pointer;text-decoration:none}
+.btn:hover{border-color:var(--gold)}
+.btn.p{background:var(--oliva);border-color:var(--oliva);color:#faf9f5}
+.btn.o{background:var(--ouro);border-color:var(--ouro);color:light-dark(#fff,#1b1c19)}
+.btn:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,.alt:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.filtros{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;background:var(--sup);border:1px solid var(--lin);border-radius:16px;padding:14px;margin-bottom:14px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut);font-weight:600}
+select,input,textarea{font:16px system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--lin);border-radius:10px;padding:9px 10px;min-height:44px;width:100%}
+textarea{min-height:110px;resize:vertical}
+.acoes{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
+.acoes .cnt{color:var(--mut);font-size:14px;margin-right:auto}
+.q{border:1px solid var(--lin);border-radius:16px;padding:16px 18px;margin-bottom:12px;background:var(--bg)}
+.q .meta{font-size:12.5px;color:var(--mut);margin-bottom:8px;display:flex;flex-wrap:wrap;gap:6px 10px}
+.q .meta b{color:var(--azul2)}
+.q .ctx{background:var(--sup);border-left:3px solid var(--gold);padding:10px 12px;border-radius:6px;margin-bottom:10px;font-size:15px;white-space:pre-line}
+.q .en{white-space:pre-line;margin-bottom:12px}
+.alts{display:grid;gap:7px}
+.alt{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;border:1px solid var(--lin);background:var(--bg);color:var(--ink);border-radius:12px;padding:10px 12px;font:15px/1.45 system-ui,sans-serif;cursor:pointer;min-height:44px}
+.alt:hover{border-color:var(--gold)}
+.alt .l{flex:none;font-weight:700;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--sup);font-size:13px}
+.alt.sel{border-color:var(--azul2);background:var(--sup)}
+.alt.sel .l{background:var(--oliva);color:#faf9f5}
+.alt.ok{border-color:var(--ok);background:var(--ok-bg)}
+.alt.ok .l{background:var(--ok);color:var(--bg)}
+.alt.err{border-color:var(--err);background:var(--err-bg)}
+.alt.err .l{background:var(--err);color:var(--bg)}
+.alt[disabled]{cursor:default}
+.ce{display:flex;gap:8px;flex-wrap:wrap}
+.ce .alt{width:auto;flex:1 1 140px;justify-content:center;font-weight:600}
+.fb{margin-top:10px;padding:10px 12px;border-radius:12px;font-size:15px;white-space:pre-line}
+.fb.ok{background:var(--ok-bg);color:var(--ink);border-left:4px solid var(--ok)}
+.fb.err{background:var(--err-bg);color:var(--ink);border-left:4px solid var(--err)}
+.fb.mod{background:var(--ouro-bg);border-left:4px solid var(--gold)}
+.fb ul{margin:6px 0;padding-left:20px}
+.pag{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.vazio{padding:28px;text-align:center;color:var(--mut);border:1px dashed var(--lin);border-radius:16px}
+.timer{position:sticky;top:8px;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--oliva);color:#faf9f5;border:1px solid var(--gold);border-radius:14px;padding:10px 14px;margin-bottom:12px}
+.timer b{font:600 26px/1 var(--serif);font-variant-numeric:tabular-nums;white-space:nowrap;color:#e6cf93}
+.res{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;background:var(--sup);border:1px solid var(--lin);border-radius:16px;padding:18px;margin-bottom:14px}
+.res .n{font:600 clamp(52px,9vw,80px)/1 var(--serif);color:var(--azul2)}
+.res p{margin:2px 0}
+.pdfs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.pdf{display:flex;gap:12px;align-items:center;border:1px solid var(--lin);border-radius:14px;padding:12px;text-decoration:none;color:inherit}
+.pdf:hover{border-color:var(--gold)}
+.pdf .ic{flex:none;width:38px;height:46px;border-radius:6px;background:var(--oliva);color:#faf9f5;display:grid;place-items:center;font:700 12px system-ui,sans-serif;border:1px solid var(--gold)}
+.pdf small{display:block;color:var(--mut);font-size:13px}
+.memento{max-width:820px}
+.memento .md-h1{font-size:25px;color:var(--azul2);border-bottom:2px solid var(--gold);padding-bottom:6px;margin:26px 0 10px}
+.memento .md-h2{font-size:21px;color:var(--azul2);margin:20px 0 8px}
+.memento .md-h3{font-size:18px;margin:16px 0 6px}
+.memento .md-p{margin:8px 0}
+.memento .md-ul,.memento .md-ol{margin:8px 0;padding-left:22px}
+.memento li{margin:3px 0}
+.memento .md-hr{border:0;border-top:1px solid var(--lin);margin:18px 0}
+.memento .md-table{width:100%;border-collapse:collapse;font-size:14px}
+.memento .md-table th{background:var(--oliva);color:#faf9f5;text-align:left;padding:8px 10px}
+.memento .md-table td{border:1px solid var(--lin);padding:7px 10px;vertical-align:top}
+.memento .md-callout{margin:12px 0;padding:11px 14px;border-radius:12px;border-left:4px solid var(--mut);background:var(--sup);font-size:15px}
+.memento .md-alert{border-color:var(--err);background:var(--err-bg)}
+.memento .md-mnem{border-color:#6b5a8e;background:light-dark(#f1edf6,#262131)}
+.memento .md-chave{border-color:var(--gold);background:var(--ouro-bg)}
+.memento code{background:var(--sup);padding:1px 5px;border-radius:4px;font-size:.92em}
+.scroll{overflow-x:auto}
+.toc{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px}
+.toc a{flex:none;font-size:13px;padding:5px 10px;border-radius:99px;background:var(--sup);color:var(--ink);text-decoration:none;white-space:nowrap}
+.sim{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
+.boletim{position:sticky;top:16px;background:var(--oliva);color:#faf9f5;border:1px solid var(--gold);border-radius:20px;padding:18px;box-shadow:0 6px 18px rgba(43,42,39,.12)}
+.boletim .big{font:600 clamp(60px,8vw,86px)/1 var(--serif);color:#e6cf93;font-variant-numeric:tabular-nums}
+.boletim .lin{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-top:1px solid #ffffff26;font-size:15px}
+.boletim .lin b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.boletim label.f{color:#d9d6c8}
+.boletim input{background:#ffffff14;color:#fff;border-color:#ffffff40}
+.boletim small{color:#d9d6c8;font-size:13px;display:block;margin-top:10px;line-height:1.4}
+.disc{border:1px solid var(--lin);border-radius:16px;padding:14px;margin-bottom:10px}
+.disc .hd{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:8px}
+.disc .hd strong{font-size:16px}
+.vs{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+.vs label.f{width:86px}
+.vs input{text-align:center;font-variant-numeric:tabular-nums}
+.sit{margin-top:10px;font-size:14.5px;padding:8px 12px;border-radius:10px;background:var(--sup)}
+.sit.ok{background:var(--ok-bg)}.sit.af{background:var(--ouro-bg)}.sit.rep{background:var(--err-bg)}
+.x{border:0;background:none;color:var(--mut);cursor:pointer;font-size:14px;min-height:36px;padding:0 6px}
+.x:hover{color:var(--err)}
+.nota{font-size:13px;color:var(--mut);margin-top:24px}
+@media(max-width:860px){.sim{grid-template-columns:minmax(0,1fr)}.boletim{position:static;order:-1}}
+@media(max-width:600px){.top{padding-top:24px}nav{gap:14px 10px}nav a{width:76px;font-size:13px}nav a .ic{width:64px;height:64px;border-radius:18px}nav a .ic svg{width:28px;height:28px}nav a small{display:none}.res{grid-template-columns:minmax(0,1fr)}.memento .md-table{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.card,nav a .ic{transition:none}.card:hover,nav a:hover .ic{transform:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <p class="kick">Portal CFO 2026 · 7º Pelotão</p>
+  <h1>Estudo do 7º Pelotão</h1>
+  <p id="sub">Mementos, questões, provas antigas e simulador de nota. Funciona sem internet.</p>
+  <nav id="nav" aria-label="Seções">
+    <a href="#disciplinas" data-v="disciplinas"><span class="ic"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg></span>Mementos</a>
+    <a href="#questoes" data-v="questoes"><span class="ic"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg></span>Questões</a>
+    <a href="#provas" data-v="provas"><span class="ic"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg></span>Provas antigas</a>
+    <a href="#simulador" data-v="simulador"><span class="ic"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></svg></span>Simulador de nota</a>
+  </nav>
+</header>
+<main>
+  <section id="v-disciplinas"><p class="lead">Carregando o material…</p></section>
+  <section id="v-disc" class="hide"></section>
+  <section id="v-questoes" class="hide"></section>
+  <section id="v-provas" class="hide"></section>
+  <section id="v-prova" class="hide"></section>
+  <section id="v-simulador" class="hide"></section>
+</main>
+<footer>Desenvolvido por AL CFO PM 108 LISANDRY</footer>
+<script src="dados.js"></script>
+<script>
+{
+const D = window.DADOS
+const $ = s => document.querySelector(s)
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]))
+const rich = s => esc(s).replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+const fmt = (n, c = 2) => n == null || isNaN(n) ? "–" : n.toLocaleString("pt-BR", { minimumFractionDigits: c, maximumFractionDigits: c })
+
+if (!D) {
+  $("#v-disciplinas").innerHTML = '<div class="vazio">Não achei o arquivo <b>dados.js</b>. Ele precisa estar na mesma pasta do index.html (extraia o ZIP inteiro antes de abrir).</div>'
+} else {
+
+// ── armazenamento local (progresso e simulador) ──
+const K_RESP = "estudo7pel:v1:resp", K_SIM = "estudo7pel:v1:sim"
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } }
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} }
+let RESP = load(K_RESP, {})   // id -> [resposta, acertou(1/0), data]
+
+const QI = new Map(D.q.map(q => [q.i, q]))
+const DISC = new Map(D.disciplinas.map(d => [d.s, d]))
+const nomeDisc = s => DISC.get(s)?.n || s
+const porDisc = {}
+for (const q of D.q) (porDisc[q.m] ||= []).push(q)
+const tituloMod = (m, mo) => mo ? (D.titMod[m]?.[mo] || (/^\d+$/.test(mo) ? "Módulo " + mo : mo)) : "Geral"
+const TIPO = { certo_errado: "Certo ou errado", multipla: "Múltipla escolha", dissertativa: "Dissertativa" }
+
+$("#sub").textContent = `${D.q.length.toLocaleString("pt-BR")} questões · ${D.disciplinas.length} disciplinas · ${D.provas.length} provas antigas. Funciona sem internet. Material atualizado em ${D.gerado}.`
+
+// ── Markdown dos mementos (mesmo renderizador do portal, lib/markdown.ts) ──
+function inl(s) { let t = esc(s); t = t.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>"); t = t.replace(/(^|[^*])\*([^*]+)\*/g, "$1<em>$2</em>"); return t.replace(/`([^`]+)`/g, "<code>$1</code>") }
+function renderMd(md, ancora) {
+  const L = md.replace(/\r\n/g, "\n").split("\n"), out = [], toc = []
+  let i = 0
+  while (i < L.length) {
+    const l = L[i]
+    if (!l.trim()) { i++; continue }
+    if (/^---+\s*$/.test(l)) { out.push("<hr class='md-hr'>"); i++; continue }
+    const h = l.match(/^(#{1,4})\s+(.*)$/)
+    if (h) { const id = ancora + "-" + toc.length; if (h[1].length === 1) toc.push([id, h[2]]); out.push(`<h${Math.min(h[1].length + 1, 4)} class="md-h${h[1].length}" id="${id}">${inl(h[2])}</h${Math.min(h[1].length + 1, 4)}>`); i++; continue }
+    if (/^\|.*\|/.test(l) && /^\|?[\s:|-]+\|/.test(L[i + 1] || "")) {
+      const t = []; while (i < L.length && /^\|.*\|/.test(L[i])) t.push(L[i++])
+      const cel = x => x.replace(/^\||\|$/g, "").split("|").map(c => c.trim())
+      out.push(`<div class="scroll"><table class="md-table"><thead><tr>${cel(t[0]).map(c => `<th>${inl(c)}</th>`).join("")}</tr></thead><tbody>${t.slice(2).map(r => `<tr>${cel(r).map(c => `<td>${inl(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`); continue
+    }
+    if (/^>\s?/.test(l)) {
+      const b = []; while (i < L.length && /^>\s?/.test(L[i])) b.push(L[i++].replace(/^>\s?/, ""))
+      const c = /^\s*⚠/.test(b[0]) ? "md-alert" : /^\s*(💡|🧠)/.test(b[0]) ? "md-mnem" : /^\s*🔑/.test(b[0]) ? "md-chave" : ""
+      out.push(`<div class="md-callout ${c}">${b.map(inl).join("<br>")}</div>`); continue
+    }
+    if (/^\s*[-*]\s+/.test(l)) { const it = []; while (i < L.length && /^\s*[-*]\s+/.test(L[i])) it.push(L[i++].replace(/^\s*[-*]\s+/, "")); out.push(`<ul class="md-ul">${it.map(x => `<li>${inl(x)}</li>`).join("")}</ul>`); continue }
+    if (/^\s*\d+\.\s+/.test(l)) { const it = []; while (i < L.length && /^\s*\d+\.\s+/.test(L[i])) it.push(L[i++].replace(/^\s*\d+\.\s+/, "")); out.push(`<ol class="md-ol">${it.map(x => `<li>${inl(x)}</li>`).join("")}</ol>`); continue }
+    const p = []; while (i < L.length && L[i].trim() && !/^(#{1,4}\s|>\s?|\s*[-*]\s|\s*\d+\.\s|\|)/.test(L[i]) && !/^---+\s*$/.test(L[i])) p.push(L[i++])
+    if (!p.length) { out.push(`<p class="md-p">${inl(L[i++])}</p>`); continue }
+    out.push(`<p class="md-p">${inl(p.join(" "))}</p>`)
+  }
+  return { html: out.join("\n"), toc }
+}
+
+// ── cartão de questão ──
+// modo "resolver": corrige na hora e grava o progresso; modo "prova": só marca, corrige no fim.
+const marcas = {}   // id -> resposta marcada na sessão (prova/simulado)
+function gabaritoTxt(q) { return q.t === "certo_errado" ? (q.g === "certo" ? "Certo" : "Errado") : q.g }
+function modeloHtml(q) {
+  const m = q.md || {}
+  return `<div class="fb mod"><b>Resposta modelo</b>${m.estrutura ? `<p><i>${rich(m.estrutura)}</i></p>` : ""}${m.resposta ? `<p>${rich(m.resposta)}</p>` : ""}${(m.criterios || []).length ? `<b>Critérios de correção</b><ul>${m.criterios.map(c => `<li>${rich(c)}</li>`).join("")}</ul>` : ""}${!m.resposta && q.x ? `<p>${rich(q.x)}</p>` : ""}</div>`
+}
+function cardQ(q, n, modo, corrigida) {
+  const r = modo === "resolver" ? RESP[q.i]?.[0] : marcas[q.i]
+  const mostrar = modo === "resolver" ? r != null : corrigida
+  const ops = q.t === "certo_errado" ? [["certo", "Certo"], ["errado", "Errado"]] : q.a
+  let corpo = ""
+  if (q.t === "dissertativa") {
+    corpo = `<textarea id="ds-${esc(q.i)}" placeholder="Escreva sua resposta (fica só neste aparelho)">${esc(load("estudo7pel:v1:ds:" + q.i, ""))}</textarea>
+      <div class="acoes" style="margin-top:8px"><button class="btn" data-mod="${esc(q.i)}">${mostrar || modo === "resolver" ? "Mostrar resposta modelo" : "A resposta modelo aparece na correção"}</button></div>
+      <div id="mod-${esc(q.i)}">${corrigida ? modeloHtml(q) : ""}</div>`
+  } else {
+    corpo = `<div class="${q.t === "certo_errado" ? "ce" : "alts"}">${ops.map(([id, tx]) => {
+      let c = ""
+      if (mostrar) { if (id === q.g) c = "ok"; else if (id === r) c = "err" } else if (id === r) c = "sel"
+      return `<button class="alt ${c}" data-q="${esc(q.i)}" data-r="${esc(id)}" data-modo="${modo}" ${mostrar ? "disabled" : ""}>${q.t === "certo_errado" ? "" : `<span class="l">${esc(id)}</span>`}<span>${esc(tx)}</span></button>`
+    }).join("")}</div>`
+    if (mostrar) {
+      const ok = r === q.g
+      corpo += r == null ? `<div class="fb err"><b>Em branco.</b> Gabarito: ${esc(gabaritoTxt(q))}.${q.x ? "\n" + rich(q.x) : ""}</div>`
+        : `<div class="fb ${ok ? "ok" : "err"}"><b>${ok ? "Acertou." : "Errou. Gabarito: " + esc(gabaritoTxt(q)) + "."}</b>${q.x ? "\n" + rich(q.x) : ""}</div>`
+      if (modo === "resolver") corpo += `<div style="margin-top:8px"><button class="x" data-refazer="${esc(q.i)}">Refazer esta questão</button></div>`
+    }
+  }
+  return `<article class="q" id="q-${esc(q.i)}"><div class="meta"><b>${n ? n + ". " : ""}${esc(q.m)}</b><span>${esc(tituloMod(q.m, q.mo))}</span><span>${TIPO[q.t] || ""}</span>${q.f && !/^prova-/.test(q.mo) ? `<span>${esc(q.f.length > 90 ? q.f.slice(0, 90) + "…" : q.f)}</span>` : ""}</div>
+    ${q.c ? `<div class="ctx">${esc(q.c)}</div>` : ""}<div class="en">${esc(q.e)}</div>${corpo}</article>`
+}
+document.addEventListener("click", ev => {
+  const b = ev.target.closest(".alt[data-q]")
+  if (b && !b.disabled) {
+    const q = QI.get(b.dataset.q), r = b.dataset.r
+    if (b.dataset.modo === "resolver") {
+      RESP[q.i] = [r, r === q.g ? 1 : 0, Date.now()]; save(K_RESP, RESP)
+      b.closest(".q").outerHTML = cardQ(q, b.closest(".q").querySelector(".meta b").textContent.match(/^\d+/)?.[0], "resolver")
+    } else {
+      marcas[q.i] = marcas[q.i] === r ? undefined : r
+      b.parentElement.querySelectorAll(".alt").forEach(x => x.classList.toggle("sel", x.dataset.r === marcas[q.i]))
+      contarMarcadas()
+    }
+    return
+  }
+  const m = ev.target.closest("[data-mod]")
+  if (m) { const q = QI.get(m.dataset.mod), box = $("#mod-" + CSS.escape(q.i)); if (box.innerHTML) box.innerHTML = ""; else if (!estado.emProva || estado.corrigida) box.innerHTML = modeloHtml(q); return }
+  const rf = ev.target.closest("[data-refazer]")
+  if (rf) { delete RESP[rf.dataset.refazer]; save(K_RESP, RESP); const el = rf.closest(".q"); el.outerHTML = cardQ(QI.get(rf.dataset.refazer), el.querySelector(".meta b").textContent.match(/^\d+/)?.[0], "resolver") }
+})
+document.addEventListener("input", ev => { if (ev.target.id?.startsWith("ds-")) save("estudo7pel:v1:ds:" + ev.target.id.slice(3), ev.target.value) })
+
+// ── estado das telas ──
+const estado = { f: { m: "", mo: "", t: "", st: "", q: "" }, pag: 0, sim: null, emProva: false, corrigida: false, discTab: "memento" }
+
+// ── DISCIPLINAS ──
+function vDisciplinas() {
+  const resp = Object.keys(RESP).filter(id => QI.has(id)), acertos = resp.filter(id => RESP[id][1]).length
+  $("#v-disciplinas").innerHTML = `<h2>Disciplinas</h2><p class="lead">Escolha a matéria para ler o memento, abrir as apostilas e mapas mentais ou resolver as questões dela.</p>
+  <div class="stats"><div class="stat"><b>${D.q.length.toLocaleString("pt-BR")}</b><span>questões no banco</span></div>
+  <div class="stat"><b>${resp.length.toLocaleString("pt-BR")}</b><span>já respondidas por você</span></div>
+  <div class="stat"><b>${resp.length ? Math.round(acertos / resp.length * 100) + "%" : "–"}</b><span>de acerto</span></div>
+  <div class="stat"><b>${D.provas.length}</b><span>provas antigas</span></div></div>
+  <div class="grid">${D.disciplinas.map(d => {
+    const qs = porDisc[d.s] || [], feitas = qs.filter(q => RESP[q.i]).length, p = D.pdf[d.s] || {}
+    return `<a class="card" href="#d-${esc(d.s)}"><div class="sg">${esc(d.s)}</div><div class="nm">${esc(d.n)}</div><div class="tags">
+      ${qs.length ? `<span class="tag">${qs.length} questões</span>` : ""}${D.mem[d.s] ? `<span class="tag g">memento</span>` : ""}
+      ${p.apostila ? `<span class="tag">apostila</span>` : ""}${p.memento ? `<span class="tag">${p.memento.length} PDF</span>` : ""}${p.mapa ? `<span class="tag">mapa mental</span>` : ""}
+      ${D.provas.some(x => x.m === d.s) ? `<span class="tag g">prova antiga</span>` : ""}</div>
+      ${qs.length ? `<div class="bar" title="${feitas} de ${qs.length} respondidas"><i style="width:${(feitas / qs.length * 100).toFixed(1)}%"></i></div>` : ""}</a>`
+  }).join("")}</div>`
+}
+
+// ── UMA DISCIPLINA ──
+function vDisc(s) {
+  const d = DISC.get(s); if (!d) { location.hash = "disciplinas"; return }
+  const mem = D.mem[s] || [], p = D.pdf[s] || {}, qs = porDisc[s] || []
+  const abas = [["memento", "Memento", mem.length], ["pdfs", "Apostilas e PDFs", (p.memento || []).length + (p.apostila || []).length + (p.mapa || []).length], ["questoes", "Questões", qs.length]].filter(a => a[2])
+  if (!abas.some(a => a[0] === estado.discTab)) estado.discTab = abas[0]?.[0]
+  let corpo = ""
+  if (estado.discTab === "memento") {
+    corpo = mem.map((m, k) => { const r = renderMd(m.md, "m" + k); return `${mem.length > 1 ? `<h3>${esc(m.t)}</h3>` : ""}${r.toc.length > 2 ? `<div class="toc">${r.toc.map(([id, t]) => `<a href="#${id}" data-ir="${id}">${esc(t.replace(/\*\*/g, "").slice(0, 48))}</a>`).join("")}</div>` : ""}<div class="memento">${r.html}</div>` }).join("<hr class='md-hr'>")
+  } else if (estado.discTab === "pdfs") {
+    const tag = D.online ? "div" : "a"
+    const bloco = (t, arr) => arr?.length ? `<h3>${t}</h3><div class="pdfs">${arr.map(x => `<${tag} class="pdf" ${D.online ? "" : `href="${esc(x.f)}" target="_blank" rel="noopener"`}><span class="ic">PDF</span><span><b>${esc(x.l)}</b><small>${esc(x.f.split("/").pop())}</small></span></${tag}>`).join("")}</div>` : ""
+    corpo = (D.online ? `<div class="fb mod" style="margin-bottom:6px">Nesta versão online os PDFs aparecem só na lista. Eles estão na versão para baixar (ZIP), que funciona sem internet.</div>` : "")
+      + bloco("Mementos", p.memento) + bloco("Apostilas", p.apostila) + bloco("Mapas mentais", p.mapa)
+      + (D.online ? "" : `<p class="nota">Os PDFs abrem no leitor do aparelho. No celular, se não abrir, extraia o ZIP inteiro antes.</p>`)
+  } else {
+    const mods = [...new Set(qs.map(q => q.mo))]
+    corpo = `<div class="acoes"><span class="cnt">${qs.length} questões em ${mods.length} módulos</span><button class="btn p" data-ir-q="${esc(s)}|">Resolver todas</button></div>
+      <div class="pdfs">${mods.map(mo => { const n = qs.filter(q => q.mo === mo), f = n.filter(q => RESP[q.i]).length; return `<button class="card" style="text-align:left;font:inherit;cursor:pointer" data-ir-q="${esc(s)}|${esc(mo)}"><div class="nm">${esc(tituloMod(s, mo))}</div><div class="tags"><span class="tag">${n.length} questões</span>${f ? `<span class="tag g">${f} feitas</span>` : ""}</div></button>` }).join("")}</div>`
+  }
+  $("#v-disc").innerHTML = `<p style="margin:0 0 8px"><a href="#disciplinas" style="color:var(--azul2)">← Disciplinas</a></p><h2>${esc(d.n)}</h2><p class="lead">${esc(d.s)} · ${esc(d.mod)}</p>
+    <div class="tabs">${abas.map(a => `<button data-dtab="${a[0]}" class="${a[0] === estado.discTab ? "on" : ""}">${a[1]}</button>`).join("")}</div>${corpo || '<div class="vazio">Sem material desta disciplina.</div>'}`
+}
+document.addEventListener("click", ev => {
+  const t = ev.target.closest("[data-dtab]"); if (t) { estado.discTab = t.dataset.dtab; vDisc(location.hash.slice(3)); return }
+  const a = ev.target.closest("[data-ir]"); if (a) { ev.preventDefault(); document.getElementById(a.dataset.ir)?.scrollIntoView({ behavior: "smooth" }); return }
+  const g = ev.target.closest("[data-ir-q]"); if (g) { const [m, mo] = g.dataset.irQ.split("|"); estado.f = { m, mo, t: "", st: "", q: "" }; estado.pag = 0; estado.sim = null; location.hash = "questoes" }
+})
+
+// ── QUESTÕES ──
+const semAcento = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()
+function filtradas() {
+  const f = estado.f, pal = semAcento(f.q).split(/\s+/).filter(Boolean)
+  return D.q.filter(q => (!f.m || q.m === f.m) && (!f.mo || q.mo === f.mo) && (!f.t || q.t === f.t)
+    && (!f.st || (f.st === "nao" ? !RESP[q.i] : f.st === "errei" ? RESP[q.i]?.[1] === 0 : f.st === "acertei" ? RESP[q.i]?.[1] === 1 : true))
+    && (!pal.length || (s => pal.every(p => s.includes(p)))(semAcento(q.e + " " + q.c))))
+}
+const POR_PAG = 10
+function vQuestoes() {
+  if (estado.sim) return vSimulado()
+  const f = estado.f, lista = filtradas(), mods = f.m ? [...new Set((porDisc[f.m] || []).map(q => q.mo))] : []
+  const pags = Math.max(1, Math.ceil(lista.length / POR_PAG)); estado.pag = Math.min(estado.pag, pags - 1)
+  const ini = estado.pag * POR_PAG
+  $("#v-questoes").innerHTML = `<h2>Questões</h2><p class="lead">Resolva com correção na hora ou monte um simulado cronometrado. O progresso fica salvo neste aparelho.</p>
+  <div class="filtros">
+    <label class="f">Disciplina<select id="f-m"><option value="">Todas</option>${D.disciplinas.filter(d => porDisc[d.s]).map(d => `<option value="${esc(d.s)}" ${d.s === f.m ? "selected" : ""}>${esc(d.s)} · ${esc(d.n)}</option>`).join("")}</select></label>
+    <label class="f">Módulo<select id="f-mo" ${f.m ? "" : "disabled"}><option value="">Todos</option>${mods.map(mo => `<option value="${esc(mo)}" ${mo === f.mo ? "selected" : ""}>${esc(tituloMod(f.m, mo))}</option>`).join("")}</select></label>
+    <label class="f">Tipo<select id="f-t"><option value="">Todos</option>${Object.entries(TIPO).map(([k, v]) => `<option value="${k}" ${k === f.t ? "selected" : ""}>${v}</option>`).join("")}</select></label>
+    <label class="f">Situação<select id="f-st">${[["", "Todas"], ["nao", "Não respondidas"], ["errei", "Que errei"], ["acertei", "Que acertei"]].map(([k, v]) => `<option value="${k}" ${k === f.st ? "selected" : ""}>${v}</option>`).join("")}</select></label>
+    <label class="f">Buscar no enunciado<input id="f-q" type="search" value="${esc(f.q)}" placeholder="ex.: deserção"></label>
+  </div>
+  <div class="acoes"><span class="cnt">${lista.length.toLocaleString("pt-BR")} questões</span>
+    <label class="f" style="flex-direction:row;align-items:center;gap:6px">Simulado de<select id="s-n" style="width:auto">${[10, 20, 30, 50].map(n => `<option>${n}</option>`).join("")}</select>em<select id="s-min" style="width:auto">${[15, 30, 60, 100].map(n => `<option value="${n}" ${n === 30 ? "selected" : ""}>${n} min</option>`).join("")}</select></label>
+    <button class="btn o" id="s-go" ${lista.some(q => q.t !== "dissertativa") ? "" : "disabled"}>Começar simulado</button></div>
+  <div id="lista">${lista.length ? lista.slice(ini, ini + POR_PAG).map((q, k) => cardQ(q, ini + k + 1, "resolver")).join("") : '<div class="vazio">Nenhuma questão com esses filtros.</div>'}</div>
+  ${pags > 1 ? `<div class="pag"><button class="btn" data-pg="-1" ${estado.pag ? "" : "disabled"}>← Anterior</button><span class="btn" style="cursor:default">${estado.pag + 1} de ${pags}</span><button class="btn" data-pg="1" ${estado.pag < pags - 1 ? "" : "disabled"}>Próxima →</button></div>` : ""}`
+}
+document.addEventListener("change", ev => {
+  const id = ev.target.id
+  if (["f-m", "f-mo", "f-t", "f-st"].includes(id)) { const k = id.slice(2); estado.f[k] = ev.target.value; if (k === "m") estado.f.mo = ""; estado.pag = 0; vQuestoes() }
+})
+let tBusca
+document.addEventListener("input", ev => { if (ev.target.id === "f-q") { clearTimeout(tBusca); tBusca = setTimeout(() => { estado.f.q = ev.target.value; estado.pag = 0; vQuestoes(); const i = $("#f-q"); i.focus(); i.setSelectionRange(i.value.length, i.value.length) }, 300) } })
+document.addEventListener("click", ev => {
+  const pg = ev.target.closest("[data-pg]"); if (pg) { estado.pag += +pg.dataset.pg; vQuestoes(); $("#v-questoes").scrollIntoView(); return }
+  if (ev.target.id === "s-go") {
+    const pool = filtradas().filter(q => q.t !== "dissertativa")
+    for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]] }
+    const qs = pool.slice(0, +$("#s-n").value).map(q => q.i)
+    qs.forEach(id => delete marcas[id])
+    estado.sim = { qs, fim: Date.now() + +$("#s-min").value * 60000, feito: false }
+    estado.emProva = true; estado.corrigida = false; vSimulado(); scrollTo(0, 0)
+  }
+})
+
+// ── SIMULADO (e prova antiga) ──
+let relogio
+function tempo(el) {
+  clearInterval(relogio)
+  const tick = () => { const s = Math.max(0, Math.round((estado.sim.fim - Date.now()) / 1000)); const e = document.getElementById(el); if (!e) return clearInterval(relogio); e.textContent = `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; if (!s) { clearInterval(relogio); corrigir() } }
+  tick(); relogio = setInterval(tick, 1000)
+}
+function contarMarcadas() { const c = $("#marcadas"); if (c && estado.sim) c.textContent = estado.sim.qs.filter(id => marcas[id] != null).length + " de " + estado.sim.qs.filter(id => QI.get(id).t !== "dissertativa").length + " marcadas" }
+function resultado() {
+  const obj = estado.sim.qs.map(id => QI.get(id)).filter(q => q.t !== "dissertativa")
+  const ac = obj.filter(q => marcas[q.i] === q.g).length, br = obj.filter(q => marcas[q.i] == null).length
+  const nota = obj.length ? ac / obj.length * 10 : 0, diss = estado.sim.qs.length - obj.length
+  return `<div class="res"><div class="n">${fmt(nota, 1)}</div><div><p><b>${ac} acertos de ${obj.length}</b> · ${obj.length - ac - br} erros · ${br} em branco</p>
+    <p style="color:var(--mut);font-size:14px">Nota proporcional às objetivas, de 0 a 10. ${diss ? `As ${diss} dissertativas ficam de fora: compare sua resposta com a resposta modelo.` : ""} As respostas entram no seu progresso.</p>
+    <div class="acoes" style="margin:10px 0 0"><button class="btn p" id="s-sair">${estado.sim.prova ? "Voltar às provas" : "Voltar às questões"}</button><button class="btn" id="s-erros">Ver só as que errei</button></div></div></div>`
+}
+function corrigir() {
+  clearInterval(relogio); estado.corrigida = true; estado.sim.feito = true
+  for (const id of estado.sim.qs) { const q = QI.get(id); if (q.t !== "dissertativa" && marcas[id] != null) RESP[id] = [marcas[id], marcas[id] === q.g ? 1 : 0, Date.now()] }
+  save(K_RESP, RESP)
+  estado.sim.prova ? vProva(estado.sim.prova) : vSimulado(); scrollTo(0, 0)
+}
+function folha(alvo, titulo, sub) {
+  const s = estado.sim, qs = s.qs.map(id => QI.get(id)).filter(q => !s.soErros || (q.t !== "dissertativa" && marcas[q.i] !== q.g))
+  $(alvo).innerHTML = `<p style="margin:0 0 8px"><a href="#${s.prova ? "provas" : "questoes"}" id="s-voltar" style="color:var(--azul2)">← ${s.prova ? "Provas antigas" : "Questões"}</a></p><h2>${esc(titulo)}</h2><p class="lead">${esc(sub)}</p>
+    ${s.feito ? resultado() : `<div class="timer">${s.fim ? `<span>Tempo restante <b id="relogio">--:--</b></span>` : "<span>Prova sem cronômetro</span>"}<span id="marcadas"></span><button class="btn o" id="s-fim">Entregar e corrigir</button></div>`}
+    ${qs.map(q => cardQ(q, s.qs.indexOf(q.i) + 1, "prova", s.feito)).join("")}
+    ${s.feito ? "" : `<div class="acoes"><button class="btn o" id="s-fim2">Entregar e corrigir</button></div>`}`
+  if (!s.feito) { contarMarcadas(); if (s.fim) tempo("relogio") }
+}
+function vSimulado() { folha("#v-questoes", "Simulado", `${estado.sim.qs.length} questões sorteadas dos filtros escolhidos. Marque e entregue no fim: a correção sai de uma vez.`) }
+document.addEventListener("click", ev => {
+  const id = ev.target.id
+  if (id === "s-fim" || id === "s-fim2") { const falta = estado.sim.qs.filter(i => QI.get(i).t !== "dissertativa" && marcas[i] == null).length; const b = ev.target; if (falta && b.dataset.conf !== "1") { b.dataset.conf = "1"; b.textContent = `Faltam ${falta}. Entregar assim mesmo?`; return } corrigir() }
+  if (id === "s-sair" || id === "s-voltar") { ev.preventDefault(); clearInterval(relogio); const pr = estado.sim?.prova; estado.sim = null; estado.emProva = false; location.hash = pr ? "provas" : "questoes"; rota() }
+  if (id === "s-erros") { estado.sim.soErros = !estado.sim.soErros; ev.target.textContent = estado.sim.soErros ? "Ver todas" : "Ver só as que errei"; estado.sim.prova ? vProva(estado.sim.prova) : vSimulado() }
+})
+
+// ── PROVAS ANTIGAS ──
+function vProvas() {
+  $("#v-provas").innerHTML = `<h2>Provas antigas</h2><p class="lead">Avaliações já aplicadas no CFO (turmas anteriores e T3 2026), com gabarito. Nas provas de T3 o gabarito vem da marcação da prova ou foi elaborado quando ela veio em branco: a origem aparece no subtítulo de cada uma. Resolva no formato de prova e corrija no fim; as dissertativas trazem resposta modelo e critérios.</p>
+  <div class="grid">${D.provas.map(p => {
+    const qs = p.qs.map(id => QI.get(id)), t = {}; qs.forEach(q => t[q.t] = (t[q.t] || 0) + 1)
+    const feitas = qs.filter(q => RESP[q.i]).length
+    return `<a class="card" href="#p-${esc(p.id)}"><div class="sg">${esc(p.m)}</div><div class="nm">${esc(p.titulo)}</div><p style="margin:-4px 0 8px;font-size:13.5px;color:var(--mut)">${esc(p.sub)}</p><div class="tags">${Object.entries(t).map(([k, v]) => `<span class="tag">${v} ${k === "certo_errado" ? "C/E" : k === "multipla" ? "múltipla" : "dissertativa"}</span>`).join("")}${p.nova ? '<span class="tag g">nova</span>' : ""}${feitas ? `<span class="tag g">${feitas} feitas</span>` : ""}</div></a>`
+  }).join("")}</div>
+  <p class="nota">Novas provas entram aqui quando forem enviadas à organização do portal.</p>`
+}
+function vProva(id) {
+  const p = D.provas.find(x => x.id === id); if (!p) { location.hash = "provas"; return }
+  if (!estado.sim || estado.sim.prova !== id) { p.qs.forEach(i => delete marcas[i]); estado.sim = { qs: p.qs, prova: id, fim: 0, feito: false }; estado.emProva = true; estado.corrigida = false }
+  folha("#v-prova", p.titulo, `${nomeDisc(p.m)} · ${p.sub}`)
+}
+
+// ── SIMULADOR DE NOTA ──
+// Regras do portal (lib/ranking.ts, Decreto 57.694/2024):
+// MD = média simples das verificações; MD ≥ 7 aprova; 4 ≤ MD < 7 vai à AF e MDR = min((MD+AF)/2, 7) se (MD+AF)/2 ≥ 7… (teto 7);
+// MFIC = média das MD/MDR; MGC = (MFIC×6,5 + NFDC×2,5 + TCC×1) / 10.
+let SIM = load(K_SIM, null) || { discs: [], nfdc: 10, tcc: "" }
+const num = v => { if (v === "" || v == null) return null; const n = parseFloat(String(v).replace(",", ".")); return isNaN(n) ? null : Math.max(0, Math.min(10, n)) }
+function calcDisc(d) {
+  const ns = d.v.map(num).filter(n => n != null), pend = d.v.filter(v => num(v) == null).length
+  if (!ns.length) return { md: null, txt: "Lance ao menos uma nota.", cls: "" }
+  const soma = ns.reduce((a, b) => a + b, 0), md = soma / ns.length
+  if (pend) {
+    const total = ns.length + pend, falta = 7 * total - soma, porProva = falta / pend
+    const txt = porProva <= 0 ? `Mesmo com zero nas ${pend} que faltam, a média fica ≥ 7,00.` : porProva > 10 ? `Precisa de ${fmt(porProva)} em média nas ${pend} que faltam: não dá para chegar a 7,00 direto, vai depender da AF.` : `Para fechar com 7,00 precisa de <b>${fmt(porProva)}</b> em média ${pend > 1 ? `nas ${pend} verificações que faltam` : "na verificação que falta"}.`
+    return { md, txt: `Média parcial ${fmt(md)}. ${txt}`, cls: porProva > 10 ? "af" : "", parcial: true }
+  }
+  if (md >= 7) return { md, txt: `MD ${fmt(md)}: aprovado direto.`, cls: "ok" }
+  if (md < 4) return { md, txt: `MD ${fmt(md)}: abaixo de 4,00, não tem direito à Avaliação Final.`, cls: "rep" }
+  const af = num(d.af), precisa = 14 - md
+  if (af == null) return { md, txt: `MD ${fmt(md)}: vai à Avaliação Final. Precisa de <b>${fmt(precisa)}</b> na AF para fechar com 7,00. Lance a nota da AF para ver a MDR.`, cls: "af" }
+  const mdr = Math.min((md + af) / 2, 7)
+  return { md: mdr, txt: `MD ${fmt(md)} + AF ${fmt(af)} → (MD + AF) ÷ 2 = ${fmt((md + af) / 2)}. MDR ${fmt(mdr)}${(md + af) / 2 >= 7 ? " (teto de 7,00): aprovado na AF." : ": não alcançou 7,00 na AF."}`, cls: (md + af) / 2 >= 7 ? "ok" : "rep" }
+}
+function vSimulador() {
+  const linhas = SIM.discs.map((d, k) => ({ d, k, r: calcDisc(d) }))
+  const medias = linhas.map(l => l.r.md).filter(m => m != null)
+  const mfic = medias.length ? medias.reduce((a, b) => a + b, 0) / medias.length : null
+  const nfdc = num(SIM.nfdc) ?? 10, tcc = num(SIM.tcc) ?? 10
+  const mgc = mfic == null ? null : (mfic * 6.5 + nfdc * 2.5 + tcc) / 10
+  const usadas = new Set(SIM.discs.map(d => d.s))
+  $("#v-simulador").innerHTML = `<h2>Simulador de nota</h2><p class="lead">Lance as verificações de cada disciplina, deixando em branco as que ainda vai fazer. O simulador mostra quanto precisa tirar, quando vai à AF e a sua MGC. Fica salvo neste aparelho.</p>
+  <div class="sim"><div>
+    <div class="acoes"><select id="sim-add" style="width:auto;flex:1 1 260px"><option value="">Adicionar disciplina…</option>${D.disciplinas.filter(d => !usadas.has(d.s)).map(d => `<option value="${esc(d.s)}">${esc(d.s)} · ${esc(d.n)}</option>`).join("")}</select>${SIM.discs.length ? '<button class="btn" id="sim-limpar">Limpar tudo</button>' : ""}</div>
+    ${linhas.length ? linhas.map(({ d, k, r }) => `<div class="disc"><div class="hd"><strong>${esc(d.s)} · ${esc(nomeDisc(d.s))}</strong><button class="x" data-sim-del="${k}">Remover</button></div>
+      <div class="vs">${d.v.map((v, j) => `<label class="f">${j + 1}ª VC<input inputmode="decimal" id="sv-${k}-${j}" data-sv="${k}|${j}" value="${esc(v)}" placeholder="–"></label>`).join("")}
+      <button class="btn" data-sim-mais="${k}" title="Mais uma verificação">+ VC</button>${d.v.length > 1 ? `<button class="x" data-sim-menos="${k}">− VC</button>` : ""}
+      <label class="f">AF<input inputmode="decimal" id="sa-${k}" data-sa="${k}" value="${esc(d.af)}" placeholder="–"></label></div>
+      <div class="sit ${r.cls}">${r.txt}</div></div>`).join("") : '<div class="vazio">Adicione as disciplinas que você está cursando.</div>'}
+  </div>
+  <aside class="boletim"><div style="font-size:14px;color:#c4d1ea">MGC estimada</div><div class="big">${fmt(mgc, 3)}</div>
+    <div class="lin"><span>MFIC (média das disciplinas)</span><b>${fmt(mfic, 3)}</b></div>
+    <div class="lin"><span>Disciplinas na conta</span><b>${medias.length}</b></div>
+    <div class="vs" style="margin-top:10px"><label class="f" style="width:120px">NFDC<input inputmode="decimal" id="sim-nfdc" value="${esc(SIM.nfdc)}"></label><label class="f" style="width:120px">TCC<input inputmode="decimal" id="sim-tcc" value="${esc(SIM.tcc)}" placeholder="10"></label></div>
+    <small>MGC = (MFIC × 6,5 + NFDC × 2,5 + TCC × 1) ÷ 10. A nota disciplinar (NFDC) começa em 10; o TCC ainda não lançado conta como 10, igual ao ranking do portal. Disciplinas de conceito Apto/Inapto não entram.</small></aside></div>`
+}
+function salvarSim(redesenhar, foco) { save(K_SIM, SIM); if (redesenhar) { vSimulador(); if (foco) { const e = document.getElementById(foco); e?.focus(); e?.setSelectionRange?.(e.value.length, e.value.length) } } }
+document.addEventListener("change", ev => {
+  if (ev.target.id === "sim-add" && ev.target.value) { SIM.discs.push({ s: ev.target.value, v: ["", ""], af: "" }); salvarSim(true) }
+})
+document.addEventListener("input", ev => {
+  const t = ev.target
+  if (t.dataset.sv) { const [k, j] = t.dataset.sv.split("|"); SIM.discs[k].v[j] = t.value; salvarSim(true, t.id) }
+  else if (t.dataset.sa) { SIM.discs[t.dataset.sa].af = t.value; salvarSim(true, t.id) }
+  else if (t.id === "sim-nfdc") { SIM.nfdc = t.value; salvarSim(true, t.id) }
+  else if (t.id === "sim-tcc") { SIM.tcc = t.value; salvarSim(true, t.id) }
+})
+document.addEventListener("click", ev => {
+  const t = ev.target
+  if (t.dataset.simDel != null) { SIM.discs.splice(+t.dataset.simDel, 1); salvarSim(true) }
+  else if (t.dataset.simMais != null) { SIM.discs[t.dataset.simMais].v.push(""); salvarSim(true) }
+  else if (t.dataset.simMenos != null) { SIM.discs[t.dataset.simMenos].v.pop(); salvarSim(true) }
+  else if (t.id === "sim-limpar") { if (t.dataset.conf === "1") { SIM = { discs: [], nfdc: 10, tcc: "" }; salvarSim(true) } else { t.dataset.conf = "1"; t.textContent = "Apagar todas as notas?" } }
+})
+
+// ── rotas pelo #hash ──
+function rota() {
+  const h = location.hash.slice(1) || "disciplinas"
+  let v = h, sec = h
+  if (h.startsWith("d-")) { v = "disciplinas"; sec = "disc" }
+  else if (h.startsWith("p-")) { v = "provas"; sec = "prova" }
+  else if (h.startsWith("m") && /^m\d+-\d+$/.test(h)) return
+  if (!["disciplinas", "questoes", "provas", "simulador", "disc", "prova"].includes(sec)) { v = sec = "disciplinas" }
+  if (sec !== "prova" && sec !== "questoes" && estado.sim) { clearInterval(relogio); estado.sim = null; estado.emProva = false }
+  if (sec === "questoes" && estado.sim?.prova) { estado.sim = null; estado.emProva = false }
+  document.querySelectorAll("main>section").forEach(s => s.classList.toggle("hide", s.id !== "v-" + sec))
+  document.querySelectorAll("#nav a").forEach(a => a.classList.toggle("on", a.dataset.v === v))
+  if (sec === "disciplinas") vDisciplinas()
+  else if (sec === "disc") vDisc(h.slice(2))
+  else if (sec === "questoes") vQuestoes()
+  else if (sec === "provas") vProvas()
+  else if (sec === "prova") vProva(h.slice(2))
+  else vSimulador()
+  if (!estado.sim) scrollTo(0, 0)
+}
+let ultimaDisc = ""
+addEventListener("hashchange", () => { const h = location.hash; if (h.startsWith("#d-") && h !== ultimaDisc) { estado.discTab = "memento"; ultimaDisc = h } rota() })
+rota()
+}
+}
+</script>
+</body>
+</html>

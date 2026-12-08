@@ -1,0 +1,29 @@
+{
+  "m": "TCEM",
+  "titulo": "2ª AE de Trabalho de Comando e Estado-Maior",
+  "sub": "CFO 2026 (T3) · 01/09/2026 · gabarito pela marcação da prova · o arquivo trouxe só a parte objetiva (1º ao 7º quesito)",
+  "questoes": [
+    { "tipo": "certo_errado", "contexto": "1º quesito (1,0 pt · 0,20 cada) — A PMPE opera num ambiente complexo e dinâmico. V ou F.", "enunciado": "Stakeholders são indivíduos ou grupos que possuem um interesse ou impacto em uma organização ou projeto.", "gabarito": "certo" },
+    { "tipo": "certo_errado", "contexto": "1º quesito — V ou F.", "enunciado": "A Polícia Militar opera em uma sociedade com diversas necessidades e expectativas, incluindo a segurança pública, a ordem e a justiça.", "gabarito": "certo" },
+    { "tipo": "certo_errado", "contexto": "1º quesito — V ou F.", "enunciado": "A Polícia Militar trabalha com pouca colaboração da comunidade, incluindo os cidadãos, as organizações e as instituições.", "gabarito": "errado" },
+    { "tipo": "certo_errado", "contexto": "1º quesito — V ou F.", "enunciado": "A Polícia Militar é uma instituição governamental, sujeita às leis e regulamentos do Estado.", "gabarito": "certo" },
+    { "tipo": "certo_errado", "contexto": "1º quesito — V ou F.", "enunciado": "A Polícia Militar raramente é objeto de atenção da mídia, o que pode influenciar a percepção pública sobre a instituição.", "gabarito": "errado" },
+
+    { "tipo": "certo_errado", "contexto": "2º quesito (1,0 pt · 0,20 cada) — São documentos de Estado-Maior à luz das Instruções Provisórias. V ou F.", "enunciado": "Diretriz de Planejamento.", "gabarito": "certo" },
+    { "tipo": "certo_errado", "contexto": "2º quesito — V ou F.", "enunciado": "Nota Técnica.", "gabarito": "errado" },
+    { "tipo": "certo_errado", "contexto": "2º quesito — V ou F.", "enunciado": "Projeto Básico.", "gabarito": "errado" },
+    { "tipo": "certo_errado", "contexto": "2º quesito — V ou F.", "enunciado": "Relatório Periódico de Operações.", "gabarito": "certo" },
+    { "tipo": "certo_errado", "contexto": "2º quesito — V ou F.", "enunciado": "Plano de Ação.", "gabarito": "errado" },
+
+    { "tipo": "certo_errado", "contexto": "3º quesito (1,0 pt · 0,20 cada) — Procedimentos de um trabalho completo de Estado-Maior. V ou F.", "enunciado": "No planejamento se define os objetivos do Trabalho de Comando.", "gabarito": "certo" },
+    { "tipo": "certo_errado", "contexto": "3º quesito — V ou F.", "enunciado": "Na organização serão definidas as tarefas que precisam ser realizadas.", "gabarito": "certo" },
+    { "tipo": "certo_errado", "contexto": "3º quesito — V ou F.", "enunciado": "Na execução é implementada melhorias contínuas para garantir a eficácia do trabalho de Estado-Maior.", "gabarito": "errado" },
+    { "tipo": "certo_errado", "contexto": "3º quesito — V ou F.", "enunciado": "Na coordenação com outras unidades é necessária para garantir a eficácia do trabalho.", "gabarito": "certo" },
+    { "tipo": "certo_errado", "contexto": "3º quesito — V ou F.", "enunciado": "Na avaliação será realizada para analisar a situação atual e identificar os recursos disponíveis.", "gabarito": "errado", "explicacao": "Analisar a situação e os recursos é do planejamento." },
+
+    { "tipo": "multipla", "contexto": "4º quesito (0,5 pt) — Tomada de decisão.", "enunciado": "Assinale a alternativa CORRETA.", "alternativas": ["A decisão consiste na escolha da solução mais adequada, valendo-se o Comandante de conhecimento, experiência e discernimento.", "A decisão é uma atribuição exclusiva do Estado-Maior, cabendo ao Comandante apenas sua execução.", "A experiência é o único fator relevante para uma boa decisão.", "A curiosidade intelectual não exerce influência sobre a qualidade da decisão.", "A flexibilidade de raciocínio deve ser evitada, pois pode comprometer a objetividade da decisão."], "gabarito": "A" },
+    { "tipo": "multipla", "contexto": "5º quesito (0,5 pt) — Documento de Estado-Maior que estabelece orientação para o planejamento, visando a elaboração de estudos, planos, ordens e notas de qualquer natureza.", "enunciado": "O enunciado faz referência a qual documento?", "alternativas": ["Diretriz de Planejamento.", "Plano Administrativo.", "Nota Preparatória.", "Nota de Instrução.", "Diretriz de Operações."], "gabarito": "A" },
+    { "tipo": "multipla", "contexto": "6º quesito (0,5 pt) — Procedimentos de um trabalho completo de Estado-Maior.", "enunciado": "Assinale a alternativa INCORRETA.", "alternativas": ["No planejamento deve-se analisar a situação atual e identificar os recursos disponíveis.", "Na organização busca alocar os recursos necessários para realizar as tarefas.", "Durante a execução é necessário fazer ajustes necessários para garantir a eficácia do trabalho.", "No controle deve-se desenvolver soluções para os problemas identificados.", "Na avaliação será estabelecido os prazos para a realização das tarefas."], "gabarito": "E" },
+    { "tipo": "multipla", "contexto": "7º quesito (0,5 pt) — Documento que se destina a detalhar outro documento de Estado-Maior, básico, fornecendo informações ou prevendo condutas de interesse limitado ou de natureza técnica.", "enunciado": "Qual documento representa o enunciado?", "alternativas": ["Nota Complementar.", "Adendo.", "Apêndice.", "Nota Fragmentária.", "Anexo."], "gabarito": "E" }
+  ]
+}
