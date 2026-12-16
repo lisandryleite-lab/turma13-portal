@@ -3,6 +3,9 @@ import { auth } from "@/lib/auth"
 import { redirect } from "next/navigation"
 import { prisma } from "@/lib/prisma"
 import { FormNotaFinal, ApagarNotaAdmin } from "./form-nota-final"
+import { FormOpcoes } from "./form-opcoes"
+import { efetivoRanking } from "@/lib/escalas-cia"
+import { historicoDe, simularAlocacao, corteNaTurma, TOTAL_T1, TOTAL_T2 } from "@/lib/simulacao-batalhao"
 
 export const dynamic = "force-dynamic"
 
@@ -35,6 +38,31 @@ export default async function RankingOficialPage() {
     .map((l, i, arr) => ({ ...l, posicao: arr.findIndex(x => x.valor === l.valor) + 1, _i: i }))
   const minha = linhas.find(l => l.userId === userId)
 
+  // ── Simulação de batalhão ────────────────────────────────────
+  const tamanhoTurma = efetivoRanking()
+  const [opms, prefs] = await Promise.all([
+    prisma.oPM.findMany({ where: { especial: false }, select: { id: true, sigla: true, ordem: true }, orderBy: [{ ordem: "asc" }, { sigla: "asc" }] }),
+    prisma.preferenciaOPM.findMany({
+      where: { user: { turma: 3 } },
+      select: { userId: true, opcao1: { select: { sigla: true, especial: true } }, opcao2: { select: { sigla: true, especial: true } }, opcao3: { select: { sigla: true, especial: true } } },
+    }),
+  ])
+  const siglaPorId = new Map(opms.map(o => [o.id, o.sigla]))
+  const opcoesDe = new Map(prefs.map(p => [p.userId,
+    [p.opcao1, p.opcao2, p.opcao3].filter((o): o is { sigla: string; especial: boolean } => !!o && !o.especial).map(o => o.sigla)]))
+  const minhaPref = await prisma.preferenciaOPM.findUnique({ where: { userId }, select: { opcao1Id: true, opcao2Id: true, opcao3Id: true } })
+  const minhasOpcoes = opcoesDe.get(userId) ?? []
+
+  const vagas: Record<string, number> = {}
+  for (const o of opms) vagas[o.sigla] = historicoDe(o.sigla, tamanhoTurma).vagasEstimadas ?? 0
+  const ordemSim = linhas.filter(l => (opcoesDe.get(l.userId)?.length ?? 0) > 0).map(l => ({ userId: l.userId, opcoes: opcoesDe.get(l.userId)! }))
+  const alocacao = simularAlocacao(ordemSim, vagas)
+  const meuResultado = alocacao.get(userId)
+  // à minha frente (nota maior) que puseram cada sigla como 1ª opção
+  const aFrente = minha ? linhas.filter(l => l.valor > minha.valor) : []
+  const frentePrimeira = (sigla: string) => aFrente.filter(l => opcoesDe.get(l.userId)?.[0] === sigla).length
+  const ocupadasAFrente = (sigla: string) => aFrente.filter(l => alocacao.get(l.userId)?.sigla === sigla).length
+
   const fmt = (v: number) => v.toLocaleString("pt-BR", { minimumFractionDigits: 3, maximumFractionDigits: 4 })
 
   return (
@@ -56,6 +84,61 @@ export default async function RankingOficialPage() {
         ) : (
           <>
             <FormNotaFinal valorAtual={minha?.valor ?? null} posicao={minha?.posicao ?? null} total={linhas.length} />
+
+            <section style={{ marginTop: 20, padding: 16, borderRadius: 16, background: "#fff", border: "1px solid rgba(181,147,63,0.45)", boxShadow: "0 2px 8px rgba(0,0,0,0.05)" }}>
+              <h2 style={{ margin: 0, fontSize: 12, fontWeight: 700, color: "var(--ink-60)", textTransform: "uppercase", letterSpacing: "0.08em" }}>
+                Minhas 3 opções de batalhão
+              </h2>
+              <FormOpcoes opms={opms.map(o => ({ id: o.id, sigla: o.sigla }))} atuais={[minhaPref?.opcao1Id ?? null, minhaPref?.opcao2Id ?? null, minhaPref?.opcao3Id ?? null].map(id => (id && siglaPorId.has(id) ? id : null))} />
+
+              {!minha ? (
+                <p style={{ margin: "12px 0 0", fontSize: 13.5, color: "var(--ink-60)" }}>Lance sua nota final acima para ver a simulação.</p>
+              ) : minhasOpcoes.length === 0 ? (
+                <p style={{ margin: "12px 0 0", fontSize: 13.5, color: "var(--ink-60)" }}>Escolha suas opções para ver a simulação.</p>
+              ) : (
+                <div style={{ marginTop: 14 }}>
+                  <p style={{ margin: 0, fontSize: 15, fontWeight: 700, color: "var(--olive)" }}>
+                    {meuResultado?.sigla
+                      ? `Simulação: ${meuResultado.sigla} (${meuResultado.opcao}ª opção)`
+                      : "Simulação: sem vaga nas suas 3 opções"}
+                  </p>
+                  <div style={{ overflowX: "auto", marginTop: 8 }}>
+                    <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12.5, lineHeight: 1.35 }}>
+                      <thead>
+                        <tr style={{ color: "var(--ink-60)", fontSize: 10.5, textTransform: "uppercase", letterSpacing: "0.05em", textAlign: "left" }}>
+                          <th style={{ padding: "4px 6px 6px 0" }}>Opção</th>
+                          <th style={{ padding: "4px 6px 6px" }}>Vagas est.</th>
+                          <th style={{ padding: "4px 6px 6px" }}>À frente (1ª opção)</th>
+                          <th style={{ padding: "4px 6px 6px" }}>Ocupadas antes de você</th>
+                          <th style={{ padding: "4px 0 6px 6px" }}>Corte T1 / T2</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {minhasOpcoes.map((sigla, i) => {
+                          const h = historicoDe(sigla, tamanhoTurma)
+                          const corte = [h.corteT1 != null ? `${corteNaTurma(h.corteT1, TOTAL_T1, tamanhoTurma)}º` : "—", h.corteT2 != null ? `${corteNaTurma(h.corteT2, TOTAL_T2, tamanhoTurma)}º` : "—"].join(" / ")
+                          return (
+                            <tr key={sigla} style={{ borderTop: "1px solid rgba(58,74,58,0.1)", fontVariantNumeric: "tabular-nums" }}>
+                              <td style={{ padding: "6px 6px 6px 0", fontWeight: 700 }}>{i + 1}ª · {sigla}</td>
+                              <td style={{ padding: 6 }}>{h.vagasEstimadas ?? "—"}{h.vagasT2 != null && <span style={{ color: "var(--ink-60)" }}> (T2: {h.vagasT2})</span>}</td>
+                              <td style={{ padding: 6 }}>{frentePrimeira(sigla)}</td>
+                              <td style={{ padding: 6 }}>{ocupadasAFrente(sigla)}</td>
+                              <td style={{ padding: "6px 0 6px 6px" }}>{corte}</td>
+                            </tr>
+                          )
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                  <p style={{ margin: "10px 0 0", fontSize: 11.5, color: "var(--ink-60)", lineHeight: 1.45 }}>
+                    Vagas estimadas = quadro da escolha da T2 ({TOTAL_T2} vagas, 28/06/2026) proporcional à nossa turma ({tamanhoTurma}).
+                    A simulação percorre o ranking oficial e cada um fica com a 1ª opção que ainda tiver vaga; só entra quem lançou nota e opções,
+                    então o resultado melhora conforme mais gente participa. Corte T1/T2 = pior posição de quem foi para o batalhão nas turmas
+                    anteriores (amostra das designações publicadas), convertida para o tamanho da nossa turma. É estimativa, não resultado oficial.
+                  </p>
+                </div>
+              )}
+            </section>
 
             <h2 style={{ fontSize: 13, fontWeight: 700, color: "var(--ink-60)", textTransform: "uppercase", letterSpacing: "0.08em", margin: "28px 0 8px" }}>
               Classificação · {linhas.length} {linhas.length === 1 ? "lançamento" : "lançamentos"}
