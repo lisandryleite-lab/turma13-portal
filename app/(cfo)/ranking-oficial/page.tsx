@@ -5,7 +5,13 @@ import { prisma } from "@/lib/prisma"
 import { FormNotaFinal, ApagarNotaAdmin } from "./form-nota-final"
 import { FormOpcoes } from "./form-opcoes"
 import { QuadroVagas } from "./quadro-vagas"
-import { carregarRankingOficial, fmtNota } from "@/lib/ranking-oficial"
+import { carregarRankingOficial, fmtNota, OUTRA_OPM } from "@/lib/ranking-oficial"
+
+// Destaque de quem a nota não leva às opções: amarelo = perdeu a 1ª; vermelho = nenhuma.
+const AVISO = {
+  parcial: { background: "rgba(234,179,8,0.18)", color: "#8a6100" },
+  nenhuma: { background: "rgba(200,40,40,0.10)", color: "var(--red)" },
+} as const
 import { historicoDe, corteNaTurma, TOTAL_T1, TOTAL_T2 } from "@/lib/simulacao-batalhao"
 
 export const dynamic = "force-dynamic"
@@ -26,6 +32,10 @@ export default async function RankingOficialPage() {
   ])
   const { linhas, quadro, tamanhoTurma } = dados
   const minha = dados.porUser.get(userId) ?? null
+  // quem ainda não lançou nota não está em `linhas`: lê direto (coluna pode não existir ainda)
+  const meuServiu = minha ? null : await prisma.preferenciaOPM
+    .findUnique({ where: { userId }, select: { jaMilitar: true, serviuEm: true } })
+    .then(p => (p?.jaMilitar ? p.serviuEm : null), () => null)
   const minhasOpcoes = minha?.opcoes ?? []
   const idsValidos = new Set(dados.opms.map(o => o.id))
   const porSigla = new Map(quadro.map(b => [b.sigla, b]))
@@ -54,7 +64,7 @@ export default async function RankingOficialPage() {
               <h2 style={{ margin: 0, fontSize: 12, fontWeight: 700, color: "var(--ink-60)", textTransform: "uppercase", letterSpacing: "0.08em" }}>
                 Minhas 3 opções de batalhão
               </h2>
-              <FormOpcoes opms={dados.opms} atuais={[minhaPref?.opcao1Id ?? null, minhaPref?.opcao2Id ?? null, minhaPref?.opcao3Id ?? null].map(id => (id && idsValidos.has(id) ? id : null))} />
+              <FormOpcoes opms={dados.opms} jaMilitarAtual={!!minha?.serviuEm || !!meuServiu} serviuEmAtual={minha?.serviuEm ?? meuServiu} atuais={[minhaPref?.opcao1Id ?? null, minhaPref?.opcao2Id ?? null, minhaPref?.opcao3Id ?? null].map(id => (id && idsValidos.has(id) ? id : null))} />
 
               {!minha ? (
                 <p style={{ margin: "12px 0 0", fontSize: 13.5, color: "var(--ink-60)" }}>Lance sua nota final acima para ver a simulação.</p>
@@ -65,8 +75,15 @@ export default async function RankingOficialPage() {
                   <p style={{ margin: 0, fontSize: 15, fontWeight: 700, color: "var(--olive)" }}>
                     {minha.sim
                       ? <>Simulação: <Link href={`/ranking-oficial/${porSigla.get(minha.sim.sigla)?.slug ?? ""}`} style={{ color: "var(--olive)" }}>{minha.sim.sigla}</Link> ({minha.sim.opcao}ª opção)</>
-                      : "Simulação: sem vaga nas suas 3 opções"}
+                      : "Simulação: sem vaga nas suas opções"}
                   </p>
+                  {minha.barradoPelaNota && (
+                    <p style={{ margin: "6px 0 0", padding: "6px 10px", borderRadius: 8, fontSize: 12.5, fontWeight: 600, ...AVISO[minha.barradoPelaNota] }}>
+                      {minha.barradoPelaNota === "parcial"
+                        ? `Pela nota, você não alcança a 1ª opção (${minhasOpcoes[0]}).`
+                        : "Pela nota, você não alcança nenhuma das suas opções."}
+                    </p>
+                  )}
                   <div style={{ overflowX: "auto", marginTop: 8 }}>
                     <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12.5, lineHeight: 1.35 }}>
                       <thead>
@@ -125,7 +142,8 @@ export default async function RankingOficialPage() {
                     <li key={l.userId} style={{
                       display: "flex", alignItems: "center", gap: 12, padding: "10px 14px",
                       borderTop: l.idx === 0 ? "none" : "1px solid rgba(58,74,58,0.1)",
-                      background: eu ? "rgba(181,147,63,0.14)" : undefined,
+                      background: l.barradoPelaNota ? AVISO[l.barradoPelaNota].background : eu ? "rgba(181,147,63,0.14)" : undefined,
+                      boxShadow: eu && l.barradoPelaNota ? "inset 4px 0 0 var(--gold)" : undefined,
                     }}>
                       <span style={{
                         width: 34, height: 34, borderRadius: 999, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center",
@@ -158,6 +176,17 @@ export default async function RankingOficialPage() {
                               {!l.sim && <span> · sem vaga na simulação</span>}
                             </span>
                           )}
+                        {l.barradoPelaNota === "parcial" && (
+                          <span style={{ display: "block", fontSize: 11.5, fontWeight: 700, color: AVISO.parcial.color }}>⚠ pela nota, não alcança a 1ª opção ({l.opcoes[0]})</span>
+                        )}
+                        {l.barradoPelaNota === "nenhuma" && (
+                          <span style={{ display: "block", fontSize: 11.5, fontWeight: 700, color: AVISO.nenhuma.color }}>⚠ pela nota, não alcança nenhuma das opções</span>
+                        )}
+                        {l.serviuEm && (
+                          <span style={{ display: "block", fontSize: 11.5, color: "var(--ink-60)" }}>
+                            ex-militar{l.serviuEm !== OUTRA_OPM ? ` · vedado ${l.serviuEm} (serviu lá)` : ""}
+                          </span>
+                        )}
                       </span>
                       <span style={{ fontWeight: 700, fontSize: 15, color: "var(--olive)", fontVariantNumeric: "tabular-nums" }}>{fmtNota(l.valor)}</span>
                       {isAdmin && !eu && <ApagarNotaAdmin userId={l.userId} nome={l.nomeGuerra} />}
@@ -168,6 +197,8 @@ export default async function RankingOficialPage() {
             )}
             <p style={{ marginTop: 12, fontSize: 12, color: "var(--ink-60)" }}>
               As notas e as opções são lançadas pelos próprios alunos; o ✓ marca o batalhão que a simulação deu a cada um.
+              Em amarelo, quem pela nota não alcança a 1ª opção; em vermelho, quem não alcança nenhuma. Quem já foi militar
+              não entra no batalhão onde serviu (vedação), e a vaga fica para o próximo.
               Em caso de divergência, vale a publicação oficial.
             </p>
           </>

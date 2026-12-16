@@ -446,6 +446,8 @@ model PreferenciaOPM {
   opcao1Id  String
   opcao2Id  String?
   opcao3Id  String?
+  jaMilitar Boolean  @default(false) // já foi militar (praça) antes do CFO
+  serviuEm  String?  // sigla da OPM onde serviu: vedada como aspirante; "OUTRA" = fora da lista
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 

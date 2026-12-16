@@ -6,6 +6,8 @@
 //      quando sair);
 //   2. estimativa: quadro da escolha da T2 proporcional ao tamanho da turma
 //      (lib/simulacao-batalhao), somando FORMANDOS_A_MAIS ao efetivo.
+// Quem já foi militar informa onde serviu (PreferenciaOPM.serviuEm): é vedado
+// servir lá como aspirante, então a simulação tira esse batalhão das opções dele.
 // A simulação percorre o ranking (nota maior primeiro) e cada aluno fica com a
 // primeira das suas 3 opções que ainda tiver vaga. Só entra quem lançou nota E
 // opções, então o quadro é parcial enquanto faltar gente.
@@ -28,7 +30,14 @@ export type LinhaRanking = {
   opcoes: string[]
   /** resultado da simulação: batalhão e qual opção o levou lá; null = sem vaga nas 3 */
   sim: { sigla: string; opcao: number } | null
+  /** já foi militar: sigla da OPM onde serviu (vedada), "OUTRA" ou null */
+  serviuEm: string | null
+  /** a nota não alcançou: "parcial" = ficou com a 2ª/3ª opção; "nenhuma" = sem vaga nas opções */
+  barradoPelaNota: "parcial" | "nenhuma" | null
 }
+
+/** `serviuEm` para OPM fora da lista do ranking */
+export const OUTRA_OPM = "OUTRA"
 
 export type BatalhaoQuadro = {
   id: string
@@ -94,6 +103,31 @@ async function carregarOpms(): Promise<OpmBruta[]> {
 // mais. Só entra na estimativa de vagas, não no total do ranking.
 export const FORMANDOS_A_MAIS = 6
 
+type PrefBruta = {
+  userId: string
+  jaMilitar: boolean
+  serviuEm: string | null
+  opcao1: { sigla: string; especial: boolean }
+  opcao2: { sigla: string; especial: boolean } | null
+  opcao3: { sigla: string; especial: boolean } | null
+}
+
+async function carregarPrefs(): Promise<PrefBruta[]> {
+  const opcoes = {
+    userId: true,
+    opcao1: { select: { sigla: true, especial: true } },
+    opcao2: { select: { sigla: true, especial: true } },
+    opcao3: { select: { sigla: true, especial: true } },
+  } as const
+  try {
+    return await prisma.preferenciaOPM.findMany({ where: { user: { turma: 3 } }, select: { ...opcoes, jaMilitar: true, serviuEm: true } })
+  } catch {
+    // colunas jaMilitar/serviuEm ainda não criadas (prisma/sql/preferencia-ja-militar.sql roda no build)
+    const r = await prisma.preferenciaOPM.findMany({ where: { user: { turma: 3 } }, select: opcoes })
+    return r.map(p => ({ ...p, jaMilitar: false, serviuEm: null }))
+  }
+}
+
 export async function carregarRankingOficial(): Promise<DadosRankingOficial> {
   const tamanhoTurma = efetivoRanking()
   const turmaVagas = tamanhoTurma + FORMANDOS_A_MAIS
@@ -110,20 +144,14 @@ export async function carregarRankingOficial(): Promise<DadosRankingOficial> {
     pronto = false
   }
 
-  const [opmsBrutas, prefs] = await Promise.all([
-    carregarOpms(),
-    prisma.preferenciaOPM.findMany({
-      where: { user: { turma: 3 } },
-      select: {
-        userId: true,
-        opcao1: { select: { sigla: true, especial: true } },
-        opcao2: { select: { sigla: true, especial: true } },
-        opcao3: { select: { sigla: true, especial: true } },
-      },
-    }),
-  ])
+  const [opmsBrutas, prefs] = await Promise.all([carregarOpms(), carregarPrefs()])
+  const vedadoDe = new Map(prefs.map(p => [p.userId, p.jaMilitar ? p.serviuEm : null]))
+  // Tira das opções o batalhão onde a pessoa já serviu (vedado como aspirante).
   const opcoesDe = new Map(prefs.map(p => [p.userId,
-    [p.opcao1, p.opcao2, p.opcao3].filter((o): o is { sigla: string; especial: boolean } => !!o && !o.especial).map(o => o.sigla)]))
+    [p.opcao1, p.opcao2, p.opcao3]
+      .filter((o): o is { sigla: string; especial: boolean } => !!o && !o.especial)
+      .map(o => o.sigla)
+      .filter(sg => sg !== vedadoDe.get(p.userId))]))
 
   // vagas por batalhão
   const vagas: Record<string, number> = {}
@@ -150,6 +178,8 @@ export async function carregarRankingOficial(): Promise<DadosRankingOficial> {
       idx,
       opcoes: opcoesDe.get(n.userId) ?? [],
       sim: a?.sigla ? { sigla: a.sigla, opcao: a.opcao! } : null,
+      serviuEm: vedadoDe.get(n.userId) ?? null,
+      barradoPelaNota: !a ? null : !a.sigla ? "nenhuma" : a.opcao! > 1 ? "parcial" : null,
     }
   })
   const porUser = new Map(linhas.map(l => [l.userId, l]))
