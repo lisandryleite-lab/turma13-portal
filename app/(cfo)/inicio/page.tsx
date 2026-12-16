@@ -5,6 +5,7 @@ import { ViewToggle } from "../view-toggle"
 import { ContagemCFO } from "@/components/contagem-cfo"
 import { NotaParabens } from "@/components/nota-parabens"
 import { MarcosCFO } from "@/components/marcos-cfo"
+import { CronogramaDerby } from "@/components/cronograma-derby"
 import { acervoAtivo } from "@/lib/acervo"
 import { hojeRecifeISO } from "@/lib/calendario-provas"
 
@@ -279,6 +280,7 @@ export default async function PortalCfoHome() {
         {acervo ? (
           <>
             <ContagemCFO tema="olive" compacto rotulo="Para a formatura" semMarcos />
+            <div style={{ marginTop: 10 }}><CronogramaDerby /></div>
             <div style={{ marginTop: 10 }}><MarcosCFO /></div>
           </>
         ) : <ContagemCFO tema="olive" compacto />}
