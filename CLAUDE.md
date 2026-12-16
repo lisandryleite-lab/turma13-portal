@@ -44,11 +44,11 @@ A área da Turma 13 (`/dashboard`, `/aulas`, `/escalas`, `/avisos`, `/qts`, `/xe
 
 | Rota | Função |
 |------|--------|
-| `/inicio` | Página inicial: contagem para a formatura, cronograma do Derby, linha do tempo e cards (Ranking oficial, Ranking, Escolha dos batalhões, Carreira, Documentos, 7º Pelotão, Senha e e-mail) |
+| `/inicio` | Página inicial: contagem para a formatura, cronograma do Derby, linha do tempo e cards (Ranking oficial, Ranking, Escolha dos batalhões, Carreira, 7º Pelotão, Senha e e-mail) |
 | `/batalhoes`, `/batalhoes/[slug]`, `/batalhoes/carreira`, `/batalhoes/remuneracao` | Escolha dos batalhões, fichas, simulação de carreira e remuneração |
 | `/ranking` | Ranking da turma |
 | `/ranking-oficial` | Ranking oficial: cada aluno lança a nota final oficial divulgada (tabela `NotaFinalOficial`); lista pública com matrícula, nome de guerra, pelotão e as 3 opções de batalhão de cada um (com ✓ na que a simulação deu), todo o CFO (`turma: 3`); cada um apaga só a própria nota, o admin apaga qualquer uma. Inclui as 3 opções de batalhão (`PreferenciaOPM`) e a simulação da escolha (`lib/simulacao-batalhao.ts`: vagas da T2 proporcionais à turma, alocação pela ordem do ranking). 1º card do `/inicio`. O build roda `scripts/db-push-build.mjs`: executa os SQL idempotentes de `prisma/sql/` (cria `NotaFinalOficial` se não existir) e depois tenta `prisma db push` sem aceitar perda de dados — o push costuma ser recusado porque o banco tem tabelas antigas fora do schema; não bloqueia o deploy |
-| `/documentos` | Links institucionais (SEI, ACIDES, Decreto 57.694/2024) + modelos de documentos (.docx/.pdf/.xlsx) em `public/modelos/`, com instruções (prazo, destinatário, base legal). Server component, `<details>` nativo — sem `"use client"` |
+| `/documentos` | **Sem card no `/inicio` desde dez/2026** — abre pela aba "Documentos" do site do 7º Pelotão (`/7pel`; o link só aparece na build `--portal`, via `D.portal`). Links institucionais (SEI, ACIDES, Decreto 57.694/2024) + modelos de documentos (.docx/.pdf/.xlsx) em `public/modelos/`, com instruções (prazo, destinatário, base legal). Server component, `<details>` nativo — sem `"use client"` |
 | `/ajuda-senha`, `/trocar-senha` | Suporte de senha |
 
 ### Removidos em dez/2026
