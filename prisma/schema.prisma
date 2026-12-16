@@ -34,6 +34,7 @@ model User {
   notas         Nota[]
   notasAlteradas   HistoricoNota[]   @relation("AlteradoPor")
   notasCfo         NotaCFO[]
+  notaFinalOficial NotaFinalOficial?
   notasCfoAlteradas HistoricoNotaCFO[] @relation("CfoAlteradoPor")
   preferenciaOpm   PreferenciaOPM?
   muralOpm         OpmMural[]
@@ -349,6 +350,19 @@ model HistoricoNotaCFO {
 // ── CFO 2026 — Notas históricas (T1/T2) para previsão por percentil ──
 // Notas finais OFICIAIS de turmas anteriores. Base estatística da previsão.
 // Não têm relação com User (são de outras turmas).
+// ── CFO 2026 — Nota final oficial (ranking oficial) ─────────────
+// Nota final divulgada oficialmente; cada aluno lança a sua (admin pode apagar).
+// Alimenta /ranking-oficial, com nome de guerra, matrícula e pelotão visíveis.
+model NotaFinalOficial {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  valor     Float
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
 model NotaHistorica {
   id           String @id @default(cuid())
   turma        Int    // 1 (T1) ou 2 (T2)
