@@ -37,8 +37,24 @@ export default async function RankingPage() {
     e.vs.push({ disciplina: n.disciplina, avaliacao: n.avaliacao, nota: n.valor, peso: 1, ehAF: n.ehAF, apto: n.apto })
     porUser.set(n.userId, e)
   }
-  const mgcsOutros: number[] = []
-  for (const [, e] of porUser) { const m = calcularMGCSimples(e.vs, e.nfdc); if (m != null) mgcsOutros.push(m) }
+  // Nota final oficial (lançada no /ranking-oficial) vale no lugar da MGC
+  // calculada pelas disciplinas — e conta quem só lançou lá.
+  let finaisOficiais: { userId: string; valor: number }[] = []
+  try {
+    finaisOficiais = await prisma.notaFinalOficial.findMany({
+      where: { user: { turma: 3 }, NOT: { userId } },
+      select: { userId: true, valor: true },
+    })
+  } catch { /* tabela ainda não criada no banco */ }
+  const oficialDe = new Map(finaisOficiais.map(f => [f.userId, f.valor]))
+
+  const mgcsOutros: number[] = [...oficialDe.values()]
+  let pelasDisciplinas = 0
+  for (const [uid, e] of porUser) {
+    if (oficialDe.has(uid)) continue
+    const m = calcularMGCSimples(e.vs, e.nfdc)
+    if (m != null) { mgcsOutros.push(m); pelasDisciplinas++ }
+  }
 
   return (
     <RankingClient
@@ -48,6 +64,8 @@ export default async function RankingPage() {
       totalDisciplinas={disciplinas.length}
       turmaSize={turmaSize}
       mgcsOutros={mgcsOutros}
+      outrosOficiais={oficialDe.size}
+      outrosDisciplinas={pelasDisciplinas}
       nomeGuerra={session.user.nomeGuerra}
     />
   )

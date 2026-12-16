@@ -50,9 +50,10 @@ function mdsReais(notas: Nota[]): number[] {
 }
 
 export function RankingClient({
-  notasIniciais, nfdc, disciplinas, totalDisciplinas, turmaSize, mgcsOutros, nomeGuerra,
+  notasIniciais, nfdc, disciplinas, totalDisciplinas, turmaSize, mgcsOutros, outrosOficiais, outrosDisciplinas, nomeGuerra,
 }: {
   notasIniciais: Nota[]; nfdc: number; disciplinas: Disc[]; totalDisciplinas: number; turmaSize: number; mgcsOutros: number[]
+  outrosOficiais: number; outrosDisciplinas: number
   nomeGuerra: string
 }) {
   const router = useRouter()
@@ -178,7 +179,7 @@ export function RankingClient({
       </div>
 
       <div style={{ margin: "14px 0 0", fontSize: 12.5, color: "var(--ink-60)" }}>
-        Simulação não-oficial · só você vê as suas notas ·{" "}
+        Notas da ficha oficial de aproveitamento · só você vê as suas notas ·{" "}
         <details style={{ display: "inline" }}>
           <summary style={{ display: "inline", cursor: "pointer", color: "var(--olive)", fontWeight: 600 }}>como é calculado</summary>
           <span style={{ display: "block", marginTop: 4 }}>MGC = (MFIC×6,5 + NFDC×2,5 + TCC×1) ÷ 10, pela fórmula do CFO.</span>
@@ -334,7 +335,7 @@ export function RankingClient({
                     Boletim de Notas — {nomeGuerra}
                   </h1>
                   <p style={{ margin: "6px 0 0", fontSize: 12.5, color: "#333" }}>
-                    Portal CFO PM 2026 · emitido em {hoje} · <em>simulação não-oficial (notas informadas pelo aluno)</em>
+                    Portal CFO PM 2026 · emitido em {hoje} · <em>notas da ficha oficial de aproveitamento, lançadas pelo aluno</em>
                   </p>
                 </div>
                 {(() => {
@@ -393,7 +394,7 @@ export function RankingClient({
                 {/* Resumo que só aparece na impressão */}
                 <div className="print-only" style={{ marginTop: 16, paddingTop: 10, borderTop: "1px solid #ccc", fontSize: 13, color: "#000" }}>
                   <strong>Resumo:</strong> MFIC {mfic != null ? mfic.toFixed(3) : "—"} · NFDC {nfdcState.toFixed(1)} · TCC {tccState.toFixed(1)}{tccReal == null ? "*" : ""} · <strong>MGC {mgc != null ? mgc.toFixed(3) : "—"}</strong>
-                  <div style={{ marginTop: 4, fontSize: 11, color: "#555" }}>MGC = (MFIC×6,5 + NFDC×2,5 + TCC×1) ÷ 10. {tccReal == null ? "* TCC ainda não lançado (10 por padrão). " : ""}Documento sem valor oficial.</div>
+                  <div style={{ marginTop: 4, fontSize: 11, color: "#555" }}>MGC = (MFIC×6,5 + NFDC×2,5 + TCC×1) ÷ 10. {tccReal == null ? "* TCC ainda não lançado (10 por padrão). " : ""}Cálculo do portal a partir das notas oficiais; a média geral oficial é a divulgada pela APMP.</div>
                 </div>
               </div>
             )}
@@ -404,7 +405,7 @@ export function RankingClient({
       {aba === "ranking" && (
         mgc == null ? <p style={{ color: "var(--ink-60)", marginTop: 20 }}>Lance suas notas para ver o ranking e a previsão.</p> : (
           <RankingPanel mgc={mgc} mfic={mfic} mficDeclarada={comp.mficDeclarada} nfdc={nfdcState} tcc={tccState} tccDefinido={tccReal != null}
-            mgcsOutros={mgcsOutros} turmaSize={turmaSize} onSaveNfdc={salvarNfdc} onSaveTcc={salvarTcc} />
+            mgcsOutros={mgcsOutros} outrosOficiais={outrosOficiais} outrosDisciplinas={outrosDisciplinas} turmaSize={turmaSize} onSaveNfdc={salvarNfdc} onSaveTcc={salvarTcc} />
         )
       )}
 
@@ -510,9 +511,9 @@ function ResumoDeclarado({ mfic, tcc, nfdc, onSave }: {
 }
 
 // ── Painel "Meu ranking" ──
-function RankingPanel({ mgc, mfic, mficDeclarada, nfdc, tcc, tccDefinido, mgcsOutros, turmaSize, onSaveNfdc, onSaveTcc }: {
+function RankingPanel({ mgc, mfic, mficDeclarada, nfdc, tcc, tccDefinido, mgcsOutros, outrosOficiais, outrosDisciplinas, turmaSize, onSaveNfdc, onSaveTcc }: {
   mgc: number; mfic: number | null; mficDeclarada: boolean; nfdc: number; tcc: number; tccDefinido: boolean
-  mgcsOutros: number[]; turmaSize: number; onSaveNfdc: (v: number) => void; onSaveTcc: (v: number) => void
+  mgcsOutros: number[]; outrosOficiais: number; outrosDisciplinas: number; turmaSize: number; onSaveNfdc: (v: number) => void; onSaveTcc: (v: number) => void
 }) {
   const acima = mgcsOutros.filter(m => m > mgc).length
   const totalComDados = mgcsOutros.length + 1
@@ -532,7 +533,7 @@ function RankingPanel({ mgc, mfic, mficDeclarada, nfdc, tcc, tccDefinido, mgcsOu
   return (
     <div style={{ marginTop: 20 }}>
       <div style={{ padding: "20px 18px", borderRadius: 14, background: "var(--olive)", color: "var(--canvas)", textAlign: "center" }}>
-        <div style={{ fontSize: 13, opacity: 0.85 }}>Sua MGC (autodeclarada)</div>
+        <div style={{ fontSize: 13, opacity: 0.85 }}>Sua MGC (notas oficiais)</div>
         <div style={{ fontFamily: "var(--serif-cfo)", fontSize: "2.2rem", fontWeight: 600 }}>{mgc.toFixed(3)}</div>
         <div style={{ fontSize: 14, opacity: 0.9, marginTop: 6 }}>Posição provável: <strong>{proj.provavel}º</strong> de {turmaSize} (T3)</div>
         <div style={{ fontSize: 13, opacity: 0.8 }}>faixa entre {proj.melhor}º e {proj.conservador}º</div>
@@ -556,8 +557,10 @@ function RankingPanel({ mgc, mfic, mficDeclarada, nfdc, tcc, tccDefinido, mgcsOu
       <NfdcTccEditor nfdc={nfdc} tcc={tcc} tccDefinido={tccDefinido} onSaveNfdc={onSaveNfdc} onSaveTcc={onSaveTcc} />
 
       <p style={{ marginTop: 14, fontSize: 13, color: "var(--ink-60)", lineHeight: 1.5 }}>
-        A posição <strong>na T3</strong> compara com {totalComDados} alunos que já lançaram notas; as posições <strong>T1/T2</strong> usam as notas
-        finais oficiais daquelas turmas. {tccDefinido ? "" : "* TCC ainda não lançado — usando 10 por padrão. "}Não é a nota oficial.
+        A posição <strong>na T3</strong> compara você com {totalComDados - 1} colega(s): {outrosOficiais} pela nota final oficial lançada no
+        Ranking oficial e {outrosDisciplinas} pelas notas das disciplinas lançadas aqui. Os {Math.max(0, turmaSize - totalComDados)} que ainda
+        não lançaram nada são estimados pelo histórico. As posições <strong>T1/T2</strong> usam as notas finais oficiais daquelas turmas.
+        {tccDefinido ? "" : " * TCC ainda não lançado — usando 10 por padrão."}
       </p>
     </div>
   )
