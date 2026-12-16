@@ -5,7 +5,6 @@ import { ViewToggle } from "../view-toggle"
 import { ContagemCFO } from "@/components/contagem-cfo"
 import { MarcosCFO } from "@/components/marcos-cfo"
 import { CronogramaDerby } from "@/components/cronograma-derby"
-import { hojeRecifeISO } from "@/lib/calendario-provas"
 
 // A contagem regressiva tem que ser recalculada a cada acesso, nunca servida de cache.
 export const dynamic = "force-dynamic"
