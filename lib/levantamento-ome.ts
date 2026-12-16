@@ -61,7 +61,7 @@ export async function carregarLevantamento(): Promise<RespostaOME[] | null> {
         opcao1, opcao2: siglaDoRotulo(l[4] ?? ""), respondidoEm: new Date(t).toISOString(), t,
       })
     }
-    return [...porMat.values()].map(({ t: _t, ...r }) => r)
+    return [...porMat.values()].map(({ mat, qra, opcao1, opcao2, respondidoEm }) => ({ mat, qra, opcao1, opcao2, respondidoEm }))
   } catch {
     return null
   }

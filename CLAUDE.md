@@ -17,7 +17,7 @@
 - **`matricula` é sempre `Int`/`number`, nunca `string`.** Ao receber do corpo da requisição, converter com `Number()` e validar com `isNaN()`.
 - **Componentes server por padrão.** Só adicionar `"use client"` em componentes que usam hooks, eventos ou estado interativo.
 - **Gráficos com SVG inline puro.** Sem `chart.js`, `recharts` ou qualquer lib de gráfico. Barras de progresso são `<div>` com `style={{ width: "X%" }}`.
-- **Navegação:** sidebar vertical colapsada no desktop — 64px com ícones SVG inline, expande para 220px no hover (`components/nav.tsx`). Bottom nav fixo no mobile com 5 ícones principais (`components/bottom-nav.tsx`). Item Admin só aparece para `isAdmin === true`. Sem biblioteca de ícones — SVG inline (Lucide paths).
+- **Navegação:** não há sidebar nem bottom nav — a área CFO navega pelos cards do `/inicio` e pelo link "← Início" de cada página. Sem biblioteca de ícones — SVG inline (Lucide paths).
 - **Paleta de cores via CSS variables** (definidas em `app/globals.css`):
   - `--azul-profundo: #0B2D5E`
   - `--azul-medio: #1A52A8`
@@ -47,7 +47,7 @@ A área da Turma 13 (`/dashboard`, `/aulas`, `/escalas`, `/avisos`, `/qts`, `/xe
 | `/inicio` | Página inicial: contagem para a formatura, cronograma do Derby, linha do tempo e cards (Ranking oficial, Ranking, Escolha dos batalhões, Carreira, Documentos, 7º Pelotão, Senha e e-mail) |
 | `/batalhoes`, `/batalhoes/[slug]`, `/batalhoes/carreira`, `/batalhoes/remuneracao` | Escolha dos batalhões, fichas, simulação de carreira e remuneração |
 | `/ranking` | Ranking da turma |
-| `/ranking-oficial` | Ranking oficial: cada aluno lança a nota final oficial divulgada (tabela `NotaFinalOficial`); lista pública com matrícula, nome de guerra e pelotão, todo o CFO (`turma: 3`); admin pode apagar lançamentos. Inclui as 3 opções de batalhão (`PreferenciaOPM`) e a simulação da escolha (`lib/simulacao-batalhao.ts`: vagas da T2 proporcionais à turma, alocação pela ordem do ranking). 1º card do `/inicio`. O build roda `scripts/db-push-build.mjs`: executa os SQL idempotentes de `prisma/sql/` (cria `NotaFinalOficial` se não existir) e depois tenta `prisma db push` sem aceitar perda de dados — o push costuma ser recusado porque o banco tem tabelas antigas fora do schema; não bloqueia o deploy |
+| `/ranking-oficial` | Ranking oficial: cada aluno lança a nota final oficial divulgada (tabela `NotaFinalOficial`); lista pública com matrícula, nome de guerra, pelotão e as 3 opções de batalhão de cada um (com ✓ na que a simulação deu), todo o CFO (`turma: 3`); cada um apaga só a própria nota, o admin apaga qualquer uma. Inclui as 3 opções de batalhão (`PreferenciaOPM`) e a simulação da escolha (`lib/simulacao-batalhao.ts`: vagas da T2 proporcionais à turma, alocação pela ordem do ranking). 1º card do `/inicio`. O build roda `scripts/db-push-build.mjs`: executa os SQL idempotentes de `prisma/sql/` (cria `NotaFinalOficial` se não existir) e depois tenta `prisma db push` sem aceitar perda de dados — o push costuma ser recusado porque o banco tem tabelas antigas fora do schema; não bloqueia o deploy |
 | `/documentos` | Links institucionais (SEI, ACIDES, Decreto 57.694/2024) + modelos de documentos (.docx/.pdf/.xlsx) em `public/modelos/`, com instruções (prazo, destinatário, base legal). Server component, `<details>` nativo — sem `"use client"` |
 | `/ajuda-senha`, `/trocar-senha` | Suporte de senha |
 
@@ -117,15 +117,15 @@ Avisos gerais. `fixado` mantém no topo; `destaque` aplica estilo especial.
 **1 (Hellton Fernandes) e 54 (Elder Carvalho) saíram** da Turma 13 em jun/2026; **213 (R Silva) entrou** em jun/2026 — ver `scripts/update-roster-213.ts` e `scripts/update-roster-julho.ts`. **211 (Dário)** e **212 (Camila Buonora) entraram** em jul/2026 — ver `scripts/add-dario.ts`, `scripts/add-212-camila.ts` e `scripts/integra-novatos-escalas.ts`. Lista oficial de antiguidade em `lib/escalas.ts` (`MATRICULAS_ORDEM`).
 
 ### Usuários fora da Turma 13 (`turma13: false`)
-O portal também hospeda alunos de outros pelotões do CFO 2026. Eles têm `turma13: false` e por isso só acessam a **área CFO** (`app/(cfo)/`: `/inicio`, `/mementos`, `/questoes`, `/ranking`, `/permutas`, `/documentos`, `/trocar-senha`) — o grupo `(logado)` é bloqueado pelo próprio `app/(logado)/layout.tsx`. Com `turma: 3` contam no `turmaSize` do `/ranking` e do `/painel`.
+O portal também hospeda alunos de outros pelotões do CFO 2026. Desde dez/2026 o portal inteiro é a área CFO (`app/(cfo)/`), então `turma13` não restringe mais nenhuma página. Com `turma: 3` entram no `/ranking`, no `/ranking-oficial` e na simulação de batalhão.
 **Turma 19** (set/2026, `scripts/add-turma19.ts`): 199 BARROS, 203 J LUIZ, 217 SALUSTIANO, 218 COELHO, 219 BRENER, 220 RATIS. Senha inicial = a própria matrícula. Obs.: esse script não chegou a criar 203 e 217–220 no banco.
 **7º Pelotão** (nov/2026, `scripts/add-7pel-novembro.ts`): 217 SALUSTIANO, 221 AMANDA ÂNGELO, 224 LÍGIA — `turma: 3`, `turma13: false`, `pelotao: 7` (fora do levantamento de batalhões e do total do ranking). Senha inicial = matrícula.
 
-### Grupos de faxina — fonte viva no banco
-A composição exibida em `/escalas` vem da tabela **`FaxinaGrupoMembro`** quando não vazia; `COMPOSICAO_FAXINA` em `lib/escalas.ts` é só fallback (mantida em sincronia). `User.grupoFaxina` (dashboard) deve espelhar a tabela — `scripts/integra-novatos-escalas.ts` sincroniza. Em jul/2026: G7 = Thais, Gabriele, Cleyton, 211 Dário, 213 R Silva; G8 = Aldo, Rodolfo, André, Pablo, 212 Camila (grupos com 5).
+### Grupos de faxina — fonte viva no banco (sem página desde dez/2026)
+A composição vinha na antiga `/escalas` da tabela **`FaxinaGrupoMembro`** quando não vazia; `COMPOSICAO_FAXINA` em `lib/escalas.ts` é só fallback (mantida em sincronia). `User.grupoFaxina` (dashboard) deve espelhar a tabela — `scripts/integra-novatos-escalas.ts` sincroniza. Em jul/2026: G7 = Thais, Gabriele, Cleyton, 211 Dário, 213 R Silva; G8 = Aldo, Rodolfo, André, Pablo, 212 Camila (grupos com 5).
 
 ### Escalas da 1ª CIA — fonte estática em `lib/escalas-cia.ts`
-Transcrição dos documentos assinados pelo Cmt da 1ª CIA (mapa de equipes, escala de plantão 7x1 e funções nas formaturas), com os PDFs originais em `public/escalas/`. Exibido em `/calendario` (aba "Escalas e documentos"), para **todo o portal** — não só a Turma 13. Ao chegar um novo mês: acrescentar um bloco em `MESES_ESCALA` e copiar os PDFs.
+Transcrição dos documentos assinados pelo Cmt da 1ª CIA (mapa de equipes, escala de plantão e funções nas formaturas). Desde dez/2026 **não é mais exibida** (a página `/escalas-cia` e os PDFs de `public/escalas/` foram removidos); o arquivo fica porque `efetivoRanking()` usa o mapa de equipes do mês mais recente para o total da turma no `/ranking` e no `/ranking-oficial`, e `scripts/` ainda importam `lib/escalas.ts`. Os campos `docs` apontam para PDFs que não existem mais.
 O mapa de setembro/2026 abrange 201 militares da CIA e serve de dicionário matrícula → nome de guerra (`nomeDaMatricula`, `grupoDaMatricula`). **Atenção:** ele diverge em alguns pontos da tabela de grupos abaixo (ex.: 108 LISANDRY aparece em ÍNDIA, não em MIKE) — o documento do mês é a fonte de verdade.
 
 ### Grupos de plantão — 8 grupos (atualizado jul/2026 — Mapa de Equipes, escala 7x1)

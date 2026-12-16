@@ -74,7 +74,7 @@ export default async function RankingOficialPage() {
         </h1>
         <p style={{ margin: 0, fontSize: 14, color: "var(--ink-60)", lineHeight: 1.45 }}>
           Lance a sua <strong>nota final oficial</strong>, exatamente como foi divulgada. A classificação fica visível
-          para todo o CFO no portal, com nome de guerra, matrícula e pelotão.
+          para todo o CFO no portal, com nome de guerra, matrícula, pelotão e as 3 opções de batalhão de cada um.
         </p>
 
         {!tabelaPronta ? (
@@ -168,6 +168,22 @@ export default async function RankingOficialPage() {
                         <span style={{ display: "block", fontSize: 12, color: "var(--ink-60)" }}>
                           {l.pelotao ? `${l.pelotao}º Pelotão` : "Pelotão não informado"}
                         </span>
+                        {(() => {
+                          const ops = opcoesDe.get(l.userId) ?? []
+                          if (ops.length === 0) return <span style={{ display: "block", fontSize: 11.5, color: "var(--ink-60)", fontStyle: "italic" }}>sem opções de batalhão</span>
+                          const sim = alocacao.get(l.userId)?.sigla ?? null
+                          return (
+                            <span style={{ display: "block", fontSize: 11.5, color: "var(--ink-60)", marginTop: 1 }}>
+                              {ops.map((sg, i) => (
+                                <span key={sg}>
+                                  {i > 0 && " · "}{i + 1}ª{" "}
+                                  <span style={sg === sim ? { fontWeight: 700, color: "var(--olive)" } : undefined}>{sg}{sg === sim ? " ✓" : ""}</span>
+                                </span>
+                              ))}
+                              {ops.length > 0 && !sim && <span> · sem vaga na simulação</span>}
+                            </span>
+                          )
+                        })()}
                       </span>
                       <span style={{ fontWeight: 700, fontSize: 15, color: "var(--olive)", fontVariantNumeric: "tabular-nums" }}>{fmt(l.valor)}</span>
                       {isAdmin && !eu && <ApagarNotaAdmin userId={l.userId} nome={l.nomeGuerra} />}
@@ -177,7 +193,8 @@ export default async function RankingOficialPage() {
               </ol>
             )}
             <p style={{ marginTop: 12, fontSize: 12, color: "var(--ink-60)" }}>
-              As notas são lançadas pelos próprios alunos. Em caso de divergência, vale a publicação oficial.
+              As notas e as opções são lançadas pelos próprios alunos; o ✓ marca o batalhão que a simulação deu a cada um.
+              Em caso de divergência, vale a publicação oficial.
             </p>
           </>
         )}
