@@ -3,8 +3,7 @@ import { auth } from "@/lib/auth"
 import { adminAtivo } from "@/lib/view"
 import { ViewToggle } from "../view-toggle"
 import { ContagemCFO } from "@/components/contagem-cfo"
-import { MarcosCFO } from "@/components/marcos-cfo"
-import { CronogramaDerby } from "@/components/cronograma-derby"
+import { AgendaCFO } from "@/components/agenda-cfo"
 
 // A contagem regressiva tem que ser recalculada a cada acesso, nunca servida de cache.
 export const dynamic = "force-dynamic"
@@ -209,8 +208,7 @@ export default async function PortalCfoHome() {
       {/* Contagem regressiva para o fim do CFO — esta é a página inicial do portal */}
       <div style={{ width: "100%", maxWidth: 460, marginTop: -28, marginBottom: 36 }}>
         <ContagemCFO tema="olive" compacto rotulo="Para a formatura" semMarcos />
-        <div style={{ marginTop: 10 }}><CronogramaDerby /></div>
-        <div style={{ marginTop: 10 }}><MarcosCFO /></div>
+        <div style={{ marginTop: 10 }}><AgendaCFO /></div>
       </div>
 
       <div
