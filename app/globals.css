@@ -224,3 +224,24 @@
 .marcos-cfo > summary::-webkit-details-marker { display: none; }
 .marcos-cfo-seta { transition: transform 0.2s; }
 .marcos-cfo[open] .marcos-cfo-seta { transform: rotate(180deg); }
+
+/* Ranking oficial: classificação e vagas lado a lado (abas no celular, sem JS) */
+.ro-wrap { width: 100%; max-width: 560px; }
+.ro-radio { position: absolute; opacity: 0; pointer-events: none; }
+.ro-abas { display: flex; gap: 6px; padding: 4px; border-radius: 12px; background: rgba(58,74,58,0.08); margin-bottom: 12px; }
+.ro-abas label { flex: 1; text-align: center; padding: 8px 6px; border-radius: 9px; font-size: 13px; font-weight: 700; color: var(--ink-60); cursor: pointer; }
+#ro-aba-vagas:checked ~ .ro-abas label[for="ro-aba-vagas"],
+#ro-aba-class:checked ~ .ro-abas label[for="ro-aba-class"] { background: #fff; color: var(--olive); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+#ro-aba-vagas:focus-visible ~ .ro-abas label[for="ro-aba-vagas"],
+#ro-aba-class:focus-visible ~ .ro-abas label[for="ro-aba-class"] { outline: 2px solid var(--gold); }
+.ro-titulo { display: none; margin: 0 0 8px; font-size: 12px; font-weight: 700; color: var(--ink-60); text-transform: uppercase; letter-spacing: 0.08em; }
+@media (max-width: 899px) {
+  #ro-aba-vagas:checked ~ .ro-duo .ro-col-class,
+  #ro-aba-class:checked ~ .ro-duo .ro-col-vagas { display: none; }
+}
+@media (min-width: 900px) {
+  .ro-wrap { max-width: 1080px; }
+  .ro-abas { display: none; }
+  .ro-titulo { display: block; }
+  .ro-duo { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+}

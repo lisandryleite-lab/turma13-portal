@@ -1,78 +1,96 @@
 import Link from "next/link"
-import type { DadosRankingOficial } from "@/lib/ranking-oficial"
+import type { BatalhaoQuadro, DadosRankingOficial, LinhaRanking } from "@/lib/ranking-oficial"
 import { fmtNota } from "@/lib/ranking-oficial"
 import { TOTAL_T2 } from "@/lib/simulacao-batalhao"
 import { VagasAdmin } from "./vagas-admin"
 
-// Quadro público de vagas por batalhão: vagas previstas, procura, ocupação na
-// simulação e nota de corte. Cada linha abre /ranking-oficial/<slug> (quem vai).
-export function QuadroVagas({ dados, isAdmin, minhaNota }: { dados: DadosRankingOficial; isAdmin: boolean; minhaNota: number | null }) {
+// Quadro público de vagas por batalhão, ao lado da classificação. Uma linha por
+// OME: ocupação na simulação e um selo calculado com a nota de quem está vendo
+// ("entra", "no limite", "não entra hoje"). Cada linha abre /ranking-oficial/<slug>.
+type Selo = { texto: string; detalhe: string; cor: string; fundo: string }
+
+/** Com a minha nota, eu entraria neste batalhão? Conta só quem está na minha frente no ranking e foi alocado nele. */
+function seloDe(b: BatalhaoQuadro, minha: LinhaRanking): Selo {
+  const naFrente = b.alocados.filter(l => l.idx < minha.idx).length
+  if (naFrente >= b.vagas) {
+    return { texto: "Não entra hoje", detalhe: `${naFrente} na sua frente para ${b.vagas} ${b.vagas === 1 ? "vaga" : "vagas"}`, cor: "#8b1a1a", fundo: "rgba(178,34,34,0.10)" }
+  }
+  if (b.vagas - naFrente === 1) {
+    return { texto: "No limite", detalhe: `você pegaria a última das ${b.vagas} vagas`, cor: "#6b5200", fundo: "rgba(255,226,122,0.55)" }
+  }
+  return { texto: "Sua nota entra", detalhe: `você seria o ${naFrente + 1}º de ${b.vagas}`, cor: "#2f4a2f", fundo: "rgba(58,74,58,0.12)" }
+}
+
+export function QuadroVagas({ dados, isAdmin, minha }: { dados: DadosRankingOficial; isAdmin: boolean; minha: LinhaRanking | null }) {
   const { quadro, tamanhoTurma, lancaram, simulados } = dados
-  const totalVagas = quadro.reduce((n, b) => n + b.vagas, 0)
   const oficiais = quadro.filter(b => b.fonte === "oficial").length
-  const th: React.CSSProperties = { padding: "4px 6px 6px", fontWeight: 700, whiteSpace: "nowrap" }
-  const td: React.CSSProperties = { padding: "7px 6px", verticalAlign: "middle", fontVariantNumeric: "tabular-nums" }
+  const tudoOficial = oficiais === quadro.length && quadro.length > 0
 
   return (
-    <section style={{ marginTop: 20, padding: 16, borderRadius: 16, background: "#fff", border: "1px solid rgba(181,147,63,0.45)", boxShadow: "0 2px 8px rgba(0,0,0,0.05)" }}>
-      <h2 style={{ margin: 0, fontSize: 12, fontWeight: 700, color: "var(--ink-60)", textTransform: "uppercase", letterSpacing: "0.08em" }}>
-        Vagas por batalhão · simulação
-      </h2>
-      <p style={{ margin: "6px 0 0", fontSize: 13, color: "var(--ink-60)", lineHeight: 1.45 }}>
-        {simulados} de {tamanhoTurma} alunos entram na simulação ({lancaram} lançaram nota; {simulados} também as opções).
-        {" "}{totalVagas} vagas no total{oficiais > 0 ? `, ${oficiais} ${oficiais === 1 ? "batalhão" : "batalhões"} com número oficial` : ", todas estimadas pelo quadro da T2"}.
-        {minhaNota != null && <> Sua nota: <strong style={{ color: "var(--olive)" }}>{fmtNota(minhaNota)}</strong> — compare com a coluna “Corte”.</>}
-      </p>
-
-      <div style={{ overflowX: "auto", marginTop: 10 }}>
-        <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12.5, lineHeight: 1.35 }}>
-          <thead>
-            <tr style={{ color: "var(--ink-60)", fontSize: 10.5, textTransform: "uppercase", letterSpacing: "0.05em", textAlign: "left" }}>
-              <th style={{ ...th, paddingLeft: 0 }}>Batalhão</th>
-              <th style={th}>Vagas</th>
-              <th style={th}>1ª opção</th>
-              <th style={th}>Ocupadas</th>
-              <th style={th}>Restam</th>
-              <th style={{ ...th, paddingRight: 0 }}>Corte</th>
-            </tr>
-          </thead>
-          <tbody>
-            {quadro.map(b => {
-              const lotado = b.restantes === 0 && b.vagas > 0
-              const disputa = b.primeira > b.vagas
-              const abaixoDoCorte = minhaNota != null && b.corte != null && minhaNota < b.corte
-              return (
-                <tr key={b.sigla} style={{ borderTop: "1px solid rgba(58,74,58,0.1)", background: lotado ? "rgba(122,46,46,0.05)" : undefined }}>
-                  <td style={{ ...td, paddingLeft: 0 }}>
-                    <Link href={`/ranking-oficial/${b.slug}`} style={{ fontWeight: 700, color: "var(--olive)", textDecoration: "none" }}>{b.sigla} →</Link>
-                    <span style={{ display: "block", fontSize: 10.5, color: "var(--ink-60)" }}>{b.qualquerOpcao} {b.qualquerOpcao === 1 ? "pessoa o quer" : "pessoas o querem"}</span>
-                  </td>
-                  <td style={td}>
-                    {isAdmin
-                      ? <VagasAdmin sigla={b.sigla} valor={b.fonte === "oficial" ? b.vagas : null} estimada={b.vagasEstimadas} />
-                      : <strong>{b.vagas}</strong>}
-                    <span style={{ display: "block", fontSize: 10.5, color: b.fonte === "oficial" ? "var(--olive)" : "var(--ink-60)" }}>
-                      {b.fonte === "oficial" ? "oficial" : `est. (T2: ${b.vagasT2 ?? "—"})`}
-                    </span>
-                  </td>
-                  <td style={{ ...td, color: disputa ? "var(--red)" : undefined, fontWeight: disputa ? 700 : undefined }}>{b.primeira}</td>
-                  <td style={td}>{b.ocupadas}</td>
-                  <td style={{ ...td, fontWeight: 700, color: lotado ? "var(--red)" : "var(--olive)" }}>{lotado ? "lotado" : b.restantes}</td>
-                  <td style={{ ...td, paddingRight: 0, fontWeight: abaixoDoCorte ? 700 : undefined, color: abaixoDoCorte ? "var(--red)" : undefined }}>
-                    {b.corte != null ? fmtNota(b.corte) : <span style={{ color: "var(--ink-60)" }}>aberto</span>}
-                  </td>
-                </tr>
-              )
-            })}
-          </tbody>
-        </table>
+    <section>
+      {/* de onde vêm os números — sempre visível, antes do quadro */}
+      <div style={{ padding: "10px 12px", borderRadius: 12, background: "rgba(255,226,122,0.35)", border: "1px solid rgba(181,147,63,0.5)", fontSize: 12.5, lineHeight: 1.45, color: "var(--ink)" }}>
+        <strong>{tudoOficial ? "Vagas oficiais." : "Vagas são estimativa, não o quadro oficial."}</strong>{" "}
+        {tudoOficial
+          ? "Os números foram digitados a partir do quadro oficial da turma."
+          : oficiais > 0
+            ? `${oficiais} ${oficiais === 1 ? "batalhão já tem" : "batalhões já têm"} número oficial; o resto é projeção da escolha da T2 (${TOTAL_T2} vagas) para a nossa turma (${tamanhoTurma}).`
+            : `Projeção da escolha da T2 (${TOTAL_T2} vagas) para a nossa turma (${tamanhoTurma}).`}
+        <span style={{ display: "block", marginTop: 4 }}>
+          A ocupação usa só as <strong>notas oficiais já lançadas</strong>: {simulados} de {tamanhoTurma} alunos
+          {lancaram > simulados ? ` (${lancaram - simulados} lançaram nota sem escolher batalhão)` : ""}. Muda a cada novo lançamento.
+        </span>
       </div>
 
+      {!minha && (
+        <p style={{ margin: "10px 0 0", fontSize: 12.5, color: "var(--ink-60)" }}>
+          Lance a sua nota oficial para ver, em cada batalhão, se ela entra.
+        </p>
+      )}
+
+      <ul style={{ listStyle: "none", margin: "10px 0 0", padding: 0, background: "#fff", borderRadius: 16, border: "1px solid rgba(181,147,63,0.45)", overflow: "hidden" }}>
+        {quadro.map((b, i) => {
+          const pct = b.vagas > 0 ? Math.min(100, Math.round((b.ocupadas / b.vagas) * 100)) : 0
+          const lotado = b.vagas > 0 && b.restantes === 0
+          const selo = minha ? seloDe(b, minha) : null
+          const minhaOpcao = minha ? minha.opcoes.indexOf(b.sigla) + 1 : 0
+          return (
+            <li key={b.sigla} style={{ padding: "10px 14px", borderTop: i === 0 ? "none" : "1px solid rgba(58,74,58,0.1)", background: minhaOpcao ? "rgba(181,147,63,0.10)" : undefined }}>
+              <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
+                <span style={{ minWidth: 0 }}>
+                  <Link href={`/ranking-oficial/${b.slug}`} style={{ fontWeight: 700, fontSize: 14.5, color: "var(--olive)", textDecoration: "none" }}>{b.sigla} →</Link>
+                  {minhaOpcao > 0 && <span style={{ fontSize: 11.5, fontWeight: 600, color: "var(--gold)" }}> · sua {minhaOpcao}ª opção</span>}
+                  <span style={{ display: "block", fontSize: 12, color: "var(--ink-60)", fontVariantNumeric: "tabular-nums" }}>
+                    <strong style={{ color: lotado ? "var(--red)" : "var(--ink)" }}>{b.ocupadas} de {b.vagas}</strong> {lotado ? "· lotado" : "ocupadas"}
+                    {" · "}{b.primeira} como 1ª opção
+                  </span>
+                </span>
+                {selo && (
+                  <span style={{ flexShrink: 0, textAlign: "right" }}>
+                    <span style={{ display: "inline-block", padding: "2px 8px", borderRadius: 999, fontSize: 11.5, fontWeight: 700, color: selo.cor, background: selo.fundo, whiteSpace: "nowrap" }}>{selo.texto}</span>
+                    <span style={{ display: "block", fontSize: 10.5, color: "var(--ink-60)", marginTop: 2 }}>{selo.detalhe}</span>
+                  </span>
+                )}
+              </div>
+              <div aria-hidden style={{ height: 5, borderRadius: 999, background: "rgba(58,74,58,0.10)", marginTop: 6, overflow: "hidden" }}>
+                <div style={{ width: `${pct}%`, height: "100%", borderRadius: 999, background: lotado ? "var(--red)" : "var(--olive)" }} />
+              </div>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginTop: 5, fontSize: 11, color: "var(--ink-60)", fontVariantNumeric: "tabular-nums" }}>
+                <span>
+                  {b.fonte === "oficial" ? <strong style={{ color: "var(--olive)" }}>vagas oficiais</strong> : <>vagas estimadas (T2 teve {b.vagasT2 ?? "—"})</>}
+                  {" · "}{b.corte != null ? <>última nota que entrou: <strong style={{ color: "var(--ink)" }}>{fmtNota(b.corte)}</strong></> : "ainda sobra vaga"}
+                </span>
+                {isAdmin && <VagasAdmin sigla={b.sigla} valor={b.fonte === "oficial" ? b.vagas : null} estimada={b.vagasEstimadas} />}
+              </div>
+            </li>
+          )
+        })}
+      </ul>
+
       <p style={{ margin: "10px 0 0", fontSize: 11.5, color: "var(--ink-60)", lineHeight: 1.45 }}>
-        <strong>1ª opção</strong> em vermelho = mais gente o quer como 1ª do que há vagas. <strong>Corte</strong> = nota do último que entrou
-        na simulação; “aberto” = ainda sobra vaga. Vagas “est.” vêm do quadro da escolha da T2 ({TOTAL_T2} vagas) proporcional
-        à nossa turma ({tamanhoTurma}); quando o quadro oficial sair, o admin digita os números e a simulação passa a usá-los.
-        É estimativa, não resultado oficial.
+        O selo compara a sua nota só com quem está na sua frente e foi para aquele batalhão na simulação. Quem ainda não lançou a nota
+        não entra na conta, então o resultado pode mudar. Toque no batalhão para ver os nomes e a fila de espera.
+        {isAdmin && " Admin: o campo ao lado de cada batalhão grava o número oficial de vagas; vazio volta para a estimativa."}
       </p>
     </section>
   )
