@@ -3,10 +3,8 @@ import { auth } from "@/lib/auth"
 import { adminAtivo } from "@/lib/view"
 import { ViewToggle } from "../view-toggle"
 import { ContagemCFO } from "@/components/contagem-cfo"
-import { NotaParabens } from "@/components/nota-parabens"
 import { MarcosCFO } from "@/components/marcos-cfo"
 import { CronogramaDerby } from "@/components/cronograma-derby"
-import { acervoAtivo } from "@/lib/acervo"
 import { hojeRecifeISO } from "@/lib/calendario-provas"
 
 // A contagem regressiva tem que ser recalculada a cada acesso, nunca servida de cache.
@@ -37,20 +35,6 @@ const cards: {
     ),
   },
   {
-    label: "7º Pelotão",
-    href: "/7pel",
-    nota: "Estudo · Provas · Notas",
-    bg: "olive",
-    estatico: true,
-    icon: (
-      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-        <path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" />
-        <path d="M22 10v6" />
-        <path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" />
-      </svg>
-    ),
-  },
-  {
     label: "Ranking",
     href: "/ranking",
     bg: "gold",
@@ -66,19 +50,7 @@ const cards: {
     ),
   },
   {
-    label: "Questões",
-    href: "/questoes",
-    bg: "olive",
-    icon: (
-      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-        <rect width="8" height="4" x="8" y="2" rx="1" ry="1" />
-        <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
-        <path d="m9 14 2 2 4-4" />
-      </svg>
-    ),
-  },
-  {
-    label: "Batalhões",
+    label: "Escolha dos batalhões",
     href: "/batalhoes",
     nota: "Escolha e conheça",
     bg: "olive",
@@ -86,6 +58,18 @@ const cards: {
       <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
         <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" />
         <circle cx="12" cy="10" r="3" />
+      </svg>
+    ),
+  },
+  {
+    label: "Carreira",
+    href: "/batalhoes/carreira",
+    nota: "Simule suas promoções",
+    bg: "gold",
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <path d="m17 11-5-5-5 5" />
+        <path d="m17 18-5-5-5 5" />
       </svg>
     ),
   },
@@ -104,14 +88,16 @@ const cards: {
     ),
   },
   {
-    label: "Carreira",
-    href: "/batalhoes/carreira",
-    nota: "Simule suas promoções",
-    bg: "gold",
+    label: "7º Pelotão",
+    href: "/7pel",
+    nota: "Estudo · Provas · Notas",
+    bg: "olive",
+    estatico: true,
     icon: (
       <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-        <path d="m17 11-5-5-5 5" />
-        <path d="m17 18-5-5-5 5" />
+        <path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" />
+        <path d="M22 10v6" />
+        <path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" />
       </svg>
     ),
   },
@@ -202,10 +188,8 @@ export default async function PortalCfoHome() {
   const isAdmin = !!session?.user?.isAdmin
   const admView = await adminAtivo(isAdmin)
 
-  // Fim das provas teóricas: Questões sai da tela inicial.
-  const acervo = acervoAtivo(hojeRecifeISO())
   // Cores alternadas pela posição final (os cards mudam conforme a fase).
-  const cardsToShow = [...(acervo ? cards.filter(c => c.href !== "/questoes") : cards), cardSenha]
+  const cardsToShow = [...cards, cardSenha]
     .map((c, i) => ({ ...c, bg: (i % 2 === 0 ? "gold" : "olive") as Tile }))
 
   return (
@@ -220,11 +204,6 @@ export default async function PortalCfoHome() {
     >
       {isAdmin && (
         <div style={{ alignSelf: "flex-end", marginBottom: 8, display: "flex", gap: 8, alignItems: "center" }}>
-          {admView && (
-            <Link href="/painel" style={{ fontSize: 12.5, fontWeight: 600, color: "var(--olive)", textDecoration: "none" }}>
-              Painel admin
-            </Link>
-          )}
           <ViewToggle adminAtivo={admView} />
         </div>
       )}
@@ -244,22 +223,10 @@ export default async function PortalCfoHome() {
 
       {/* Contagem regressiva para o fim do CFO — esta é a página inicial do portal */}
       <div style={{ width: "100%", maxWidth: 460, marginTop: -28, marginBottom: 36 }}>
-        {/* Depois das provas teóricas: contagem para a formatura e, numa aba
-            que abre ao tocar, a linha do tempo dos demais eventos */}
-        {acervo ? (
-          <>
-            <ContagemCFO tema="olive" compacto rotulo="Para a formatura" semMarcos />
-            <div style={{ marginTop: 10 }}><CronogramaDerby /></div>
-            <div style={{ marginTop: 10 }}><MarcosCFO /></div>
-          </>
-        ) : <ContagemCFO tema="olive" compacto />}
+        <ContagemCFO tema="olive" compacto rotulo="Para a formatura" semMarcos />
+        <div style={{ marginTop: 10 }}><CronogramaDerby /></div>
+        <div style={{ marginTop: 10 }}><MarcosCFO /></div>
       </div>
-
-      {acervo && (
-        <div style={{ width: "100%", maxWidth: 460, marginTop: -16, marginBottom: 28 }}>
-          <NotaParabens />
-        </div>
-      )}
 
       <div
         style={{
