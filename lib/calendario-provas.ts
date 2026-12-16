@@ -199,10 +199,6 @@ export function diaSemanaDaProva(s: SemanaCalendario): string {
   return ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"][new Date(a, m - 1, d).getDay()]
 }
 
-/** Link direto para a matéria dentro de /mementos. */
-export function linkMemento(sigla: string) {
-  return `/mementos?materia=${encodeURIComponent(sigla)}`
-}
 
 // ── Auxiliares de exibição (usados pelo bloco de provas em /mementos) ──
 

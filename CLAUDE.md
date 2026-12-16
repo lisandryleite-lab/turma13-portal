@@ -36,47 +36,28 @@ NEXTAUTH_URL          # URL base da aplicação — produção: https://portalcf
 
 ## Estrutura de páginas
 
-### Grupo autenticado — `app/(logado)/`
+### Grupo `app/(logado)/` — REMOVIDO (dez/2026)
 
-| Rota | Arquivo | Função |
-|------|---------|--------|
-| `/dashboard` | `dashboard/page.tsx` | Visão geral: progresso do curso, últimas notas, xerife, missão da semana, links rápidos |
-| `/aulas` | `aulas/page.tsx` + `aulas-client.tsx` | Lista de disciplinas com carga horária e status (Server + Client) |
-| `/escalas` | `escalas/page.tsx` + `escalas-client.tsx` | Escalas de serviço, faxina, plantão — semana atual e visualização mensal |
-| `/avisos` | `avisos/page.tsx` + `avisos-client.tsx` | Quadro de avisos com fixação e destaque; admin pode criar/editar |
-| `/missao` | `missao/page.tsx` + `missao-admin.tsx` | Missão da semana; admin pode editar |
-| `/qts` | `qts/page.tsx` + `qts-admin.tsx` | Quadro de trabalho semanal (JSON estruturado) |
-| `/turma` | `turma/page.tsx` + `turma-client.tsx` | Diretório da turma: alunos, hierarquia, funções fixas, cangas |
-| `/xerifancia` | `xerifancia/page.tsx` + `xerifancia-admin.tsx` | Histórico e xerife atual |
-| `/aniversarios` | `aniversarios/page.tsx` | Aniversariantes do mês |
-| `/links` | `links/page.tsx` | Links úteis (cards estáticos) |
-| `/financeiro` | `financeiro/` | Cotas mensal/extra + lanche coletivo; pagamento em 2 níveis (aluno declara, tesoureiro confirma); gate por `ehGestorFinanceiro` (`lib/financeiro.ts`) |
-| `/comunicados` | `comunicados/` | Comunicados da turma |
-| `/alterar-senha` | `alterar-senha/` | Troca de senha do próprio usuário |
-| `/admin` | `admin/page.tsx` + `admin-client.tsx` | Painel admin: gerenciar alunos (CRUD) |
+A área da Turma 13 (`/dashboard`, `/aulas`, `/escalas`, `/avisos`, `/qts`, `/xerifancia`, `/admin` etc.) e suas APIs foram apagadas do repositório. As tabelas continuam no banco (nada foi dropado).
 
 ### Grupo CFO — `app/(cfo)/` (autenticado, layout próprio sem sidebar)
 
 | Rota | Função |
 |------|--------|
-| `/inicio`, `/painel` | Hub de estudo / painel geral |
-| `/calendario` | 3 abas: **Calendário** (abas de mês do ano letivo e sub-abas de semana, visões Lista e Grade, filtros por tipo com contador, escopo rede→unidade→segmento→turma, "Próximos eventos" e cronômetro da Formatura; estado espelhado na URL), **Escalas e documentos** (mapa de equipes, observações, PDFs assinados e recado da Seção de Provas) e **Administrar eventos** (só admin: cadastra/exclui eventos). Configuração em `lib/calendario-config.ts`; eventos em `lib/calendario-eventos.ts` (fonte única, alimentada por `calendario-provas.ts`, `eventos-cfo.ts`, `escalas-cia.ts` e pela tabela `EventoCalendario`); datas em `lib/calendario-datas.ts` |
-| `/mementos` | Abas fixas por disciplina: Memento · Apostila · Memento em vídeo · Memento em áudio · Mapa mental · Questões · Tutor IA · Gaivotas — o que não existe mostra "em breve". Mídias vêm de `lib/midias-drive.ts` (links do Drive/YouTube), da tabela `MementoMidia` (cadastro do admin) ou de `public/midias/<SIGLA>/` (arquivos leves; vídeo e áudio barrados no `.gitignore`). Aceita `?materia=SIGLA` para abrir a matéria direto |
-| `/questoes` | Banco de questões por disciplina/bateria |
+| `/inicio` | Página inicial: contagem para a formatura, cronograma do Derby, linha do tempo e cards (Ranking oficial, Ranking, Escolha dos batalhões, Carreira, Documentos, 7º Pelotão, Senha e e-mail) |
+| `/batalhoes`, `/batalhoes/[slug]`, `/batalhoes/carreira`, `/batalhoes/remuneracao` | Escolha dos batalhões, fichas, simulação de carreira e remuneração |
 | `/ranking` | Ranking da turma |
 | `/ranking-oficial` | Ranking oficial: cada aluno lança a nota final oficial divulgada (tabela `NotaFinalOficial`); lista pública com matrícula, nome de guerra e pelotão, todo o CFO (`turma: 3`); admin pode apagar lançamentos. Inclui as 3 opções de batalhão (`PreferenciaOPM`) e a simulação da escolha (`lib/simulacao-batalhao.ts`: vagas da T2 proporcionais à turma, alocação pela ordem do ranking). 1º card do `/inicio`. O build roda `scripts/db-push-build.mjs` (`prisma db push` sem aceitar perda de dados, não bloqueia o deploy) |
-| `/permutas` | Permuta de plantões (cadeia direta/triangular, SEI opcional; cada aluno vê só as permutas de que participa) — usa `MilitarPlantao` |
-| `/psicologia` | Conteúdo de psicologia |
 | `/documentos` | Links institucionais (SEI, ACIDES, Decreto 57.694/2024) + modelos de documentos (.docx/.pdf/.xlsx) em `public/modelos/`, com instruções (prazo, destinatário, base legal). Server component, `<details>` nativo — sem `"use client"` |
 | `/ajuda-senha`, `/trocar-senha` | Suporte de senha |
 
-### Área legada — `app/turma13cfo2026/`
+### Removidos em dez/2026
 
-Subconjunto antigo (`/ranking`, `/notas`, `/escalas`, `/avisos`, `/links`, `/admin/*`). **Hoje exige login** — não está em `PUBLIC_PATHS` do middleware. Candidata a remoção.
+`/mementos`, `/questoes`, `/escalas-cia`, `/painel` e o grupo `(logado)`. Os PDFs de `public/apostilas`, `public/mementos` e `public/midias` **ficam**, porque o site estático do 7º Pelotão (`public/estudo-7pel`, servido em `/7pel`) os usa. `public/escalas` e `public/mapom` foram apagados.
 
 ### Rotas públicas (sem login)
 
-`/login`, `/forgot-password`, `/reset-password`, `/pagar/[token]` (pagamento por link único)
+`/login`, `/forgot-password`, `/reset-password`
 
 ## Schema Prisma — modelos principais
 
