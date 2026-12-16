@@ -380,6 +380,7 @@ model OPM {
   nome     String
   especial Boolean @default(false) // "não decidiu / não faz diferença"
   ordem    Int     @default(0)
+  vagasPrevistas Int? // vagas da nossa turma digitadas pelo admin (quadro oficial); null = estimativa pela T2
 
   prefsOpcao1 PreferenciaOPM[] @relation("Opcao1")
   prefsOpcao2 PreferenciaOPM[] @relation("Opcao2")
