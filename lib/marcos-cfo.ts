@@ -20,8 +20,10 @@ export const MARCOS_LINHA: MarcoLinha[] = [
   { id: "mapom", rotulo: "MAPOM", data: "2026-11-23", fim: "2026-11-27" },
   { id: "ranking", rotulo: "Divulgação do ranking", data: "2026-11-30", nota: "data provável" },
   { id: "escolha", rotulo: "Escolha do batalhão", data: "2026-12-07", nota: "data possível" },
-  { id: "culto", rotulo: "Culto ecumênico e cerimônia militar", data: "2026-12-17" },
-  { id: "formatura", rotulo: "Formatura", data: "2026-12-18" },
+  { id: "derby", rotulo: "Treinamentos para a formatura (Derby)", data: "2026-12-14", fim: "2026-12-29" },
+  { id: "fotos", rotulo: "Fotos da formatura", data: "2026-12-15", nota: "às 04h" },
+  { id: "culto", rotulo: "Solenidade Escolar e Religiosa", data: "2026-12-28" },
+  { id: "formatura", rotulo: "Formatura — Solenidade Militar", data: "2026-12-30" },
   { id: "baile", rotulo: "Baile", data: "2027-01-23" },
 ]
 

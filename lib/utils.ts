@@ -55,9 +55,10 @@ export function semanaAtual(agora: Date = new Date()): number {
   return Math.min(52, Math.max(1, Math.floor(diff / (7 * 24 * 60 * 60 * 1000)) + 1))
 }
 
-// Data prevista de término do CFO — 18/12/2026 (atualizada em nov/2026; antes, 05/01/2027).
+// Data prevista de término do CFO — 30/12/2026, Solenidade Militar (cronograma Derby,
+// dez/2026; antes 18/12/2026 e, até nov/2026, 05/01/2027).
 // Meia-noite UTC para o cálculo não escorregar de dia em fuso negativo.
-export const DATA_FIM_CFO = new Date("2026-12-18T00:00:00.000Z")
+export const DATA_FIM_CFO = new Date("2026-12-30T00:00:00.000Z")
 
 // Dias que faltam para o término, contando o dia de hoje como já vivido:
 // 25/08/2026 → 133. Nunca negativo — depois da data, zera.
@@ -73,7 +74,8 @@ export type MarcoCFO = { id: string; rotulo: string; artigo: "o" | "a"; inicio: 
 export const MARCOS_CFO: MarcoCFO[] = [
   { id: "mapom", rotulo: "MAPOM", artigo: "o", inicio: new Date("2026-11-23T00:00:00.000Z"), fim: new Date("2026-11-27T00:00:00.000Z"), nota: "23 a 27/11" },
   { id: "escolha", rotulo: "escolha do batalhão", artigo: "a", inicio: new Date("2026-12-07T00:00:00.000Z"), nota: "data possível · 07/12/2026" },
-  { id: "culto", rotulo: "culto ecumênico e cerimônia militar", artigo: "o", inicio: new Date("2026-12-17T00:00:00.000Z") },
+  { id: "fotos", rotulo: "fotos da formatura", artigo: "a", inicio: new Date("2026-12-15T00:00:00.000Z"), nota: "15/12 · 04h" },
+  { id: "culto", rotulo: "solenidade escolar e religiosa", artigo: "a", inicio: new Date("2026-12-28T00:00:00.000Z") },
   { id: "baile", rotulo: "baile", artigo: "o", inicio: new Date("2027-01-23T00:00:00.000Z") },
 ]
 
