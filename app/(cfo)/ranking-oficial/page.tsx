@@ -109,11 +109,29 @@ export default async function RankingOficialPage() {
               )}
             </section>
 
-            <QuadroVagas dados={dados} isAdmin={isAdmin} minhaNota={minha?.valor ?? null} />
+          </>
+        )}
+      </div>
 
-            <h2 style={{ fontSize: 13, fontWeight: 700, color: "var(--ink-60)", textTransform: "uppercase", letterSpacing: "0.08em", margin: "28px 0 8px" }}>
-              Classificação · {linhas.length} {linhas.length === 1 ? "lançamento" : "lançamentos"}
-            </h2>
+      {dados.pronto && (
+        <div className="ro-wrap">
+          <h2 style={{ fontFamily: "var(--serif-cfo)", color: "var(--olive)", fontSize: 21, fontWeight: 600, margin: "28px 0 2px" }}>
+            Depois da nota oficial: quem cabe em cada batalhão
+          </h2>
+          <p style={{ margin: "0 0 12px", fontSize: 13, color: "var(--ink-60)", lineHeight: 1.45 }}>
+            Simulação ao vivo com as notas oficiais lançadas aqui. A escolha segue a classificação: quem tem nota maior ocupa a vaga primeiro.
+          </p>
+
+          <input type="radio" name="ro-aba" id="ro-aba-vagas" className="ro-radio" defaultChecked />
+          <input type="radio" name="ro-aba" id="ro-aba-class" className="ro-radio" />
+          <div className="ro-abas">
+            <label htmlFor="ro-aba-vagas">Vagas por batalhão</label>
+            <label htmlFor="ro-aba-class">Classificação ({linhas.length})</label>
+          </div>
+
+          <div className="ro-duo">
+            <div className="ro-col-class">
+              <h3 className="ro-titulo">Classificação · {linhas.length} {linhas.length === 1 ? "lançamento" : "lançamentos"}</h3>
             {linhas.length === 0 ? (
               <p style={{ fontSize: 14, color: "var(--ink-60)" }}>Ninguém lançou a nota ainda. Seja o primeiro.</p>
             ) : (
@@ -166,13 +184,18 @@ export default async function RankingOficialPage() {
                 })}
               </ol>
             )}
-            <p style={{ marginTop: 12, fontSize: 12, color: "var(--ink-60)" }}>
+            <p style={{ marginTop: 10, fontSize: 12, color: "var(--ink-60)" }}>
               As notas e as opções são lançadas pelos próprios alunos; o ✓ marca o batalhão que a simulação deu a cada um.
               Em caso de divergência, vale a publicação oficial.
             </p>
-          </>
-        )}
-      </div>
+            </div>
+            <div className="ro-col-vagas">
+              <h3 className="ro-titulo">Vagas por batalhão · simulação</h3>
+              <QuadroVagas dados={dados} isAdmin={isAdmin} minha={minha} />
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   )
 }
