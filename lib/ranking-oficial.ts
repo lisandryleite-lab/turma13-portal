@@ -5,7 +5,7 @@
 //   1. `OPM.vagasPrevistas` — número digitado pelo admin (quadro oficial da turma,
 //      quando sair);
 //   2. estimativa: quadro da escolha da T2 proporcional ao tamanho da turma
-//      (lib/simulacao-batalhao).
+//      (lib/simulacao-batalhao), somando FORMANDOS_A_MAIS ao efetivo.
 // A simulação percorre o ranking (nota maior primeiro) e cada aluno fica com a
 // primeira das suas 3 opções que ainda tiver vaga. Só entra quem lançou nota E
 // opções, então o quadro é parcial enquanto faltar gente.
@@ -61,6 +61,8 @@ export type DadosRankingOficial = {
   opms: { id: string; sigla: string }[]
   quadro: BatalhaoQuadro[]
   tamanhoTurma: number
+  /** efetivo usado na estimativa de vagas (tamanhoTurma + FORMANDOS_A_MAIS) */
+  turmaVagas: number
   /** quantos lançaram nota */
   lancaram: number
   /** quantos lançaram nota E opções (entram na simulação) */
@@ -88,8 +90,13 @@ async function carregarOpms(): Promise<OpmBruta[]> {
   }
 }
 
+// A turma que forma é maior que o efetivo do mapa de equipes: 6 formandos a
+// mais. Só entra na estimativa de vagas, não no total do ranking.
+export const FORMANDOS_A_MAIS = 6
+
 export async function carregarRankingOficial(): Promise<DadosRankingOficial> {
   const tamanhoTurma = efetivoRanking()
+  const turmaVagas = tamanhoTurma + FORMANDOS_A_MAIS
 
   let notas: { userId: string; valor: number; nomeGuerra: string; matricula: number; pelotao: number | null }[] = []
   let pronto = true
@@ -122,7 +129,7 @@ export async function carregarRankingOficial(): Promise<DadosRankingOficial> {
   const vagas: Record<string, number> = {}
   const meta = new Map<string, { fonte: "oficial" | "estimada"; vagasT2: number | null; vagasEstimadas: number | null }>()
   for (const o of opmsBrutas) {
-    const h = historicoDe(o.sigla, tamanhoTurma)
+    const h = historicoDe(o.sigla, turmaVagas)
     const oficial = o.vagasPrevistas != null
     vagas[o.sigla] = oficial ? o.vagasPrevistas! : (h.vagasEstimadas ?? 0)
     meta.set(o.sigla, { fonte: oficial ? "oficial" : "estimada", vagasT2: h.vagasT2, vagasEstimadas: h.vagasEstimadas })
@@ -167,7 +174,7 @@ export async function carregarRankingOficial(): Promise<DadosRankingOficial> {
   return {
     pronto, linhas, porUser,
     opms: opmsBrutas.map(o => ({ id: o.id, sigla: o.sigla })),
-    quadro, tamanhoTurma,
+    quadro, tamanhoTurma, turmaVagas,
     lancaram: linhas.length,
     simulados: participantes.length,
   }

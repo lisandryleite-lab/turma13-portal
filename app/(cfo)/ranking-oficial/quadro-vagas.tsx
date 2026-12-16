@@ -7,7 +7,7 @@ import { VagasAdmin } from "./vagas-admin"
 // Quadro público de vagas por batalhão: vagas previstas, procura, ocupação na
 // simulação e nota de corte. Cada linha abre /ranking-oficial/<slug> (quem vai).
 export function QuadroVagas({ dados, isAdmin, minhaNota }: { dados: DadosRankingOficial; isAdmin: boolean; minhaNota: number | null }) {
-  const { quadro, tamanhoTurma, lancaram, simulados } = dados
+  const { quadro, tamanhoTurma, turmaVagas, lancaram, simulados } = dados
   const totalVagas = quadro.reduce((n, b) => n + b.vagas, 0)
   const oficiais = quadro.filter(b => b.fonte === "oficial").length
   const th: React.CSSProperties = { padding: "4px 6px 6px", fontWeight: 700, whiteSpace: "nowrap" }
@@ -71,7 +71,7 @@ export function QuadroVagas({ dados, isAdmin, minhaNota }: { dados: DadosRanking
       <p style={{ margin: "10px 0 0", fontSize: 11.5, color: "var(--ink-60)", lineHeight: 1.45 }}>
         <strong>1ª opção</strong> em vermelho = mais gente o quer como 1ª do que há vagas. <strong>Corte</strong> = nota do último que entrou
         na simulação; “aberto” = ainda sobra vaga. Vagas “est.” vêm do quadro da escolha da T2 ({TOTAL_T2} vagas) proporcional
-        à nossa turma ({tamanhoTurma}); quando o quadro oficial sair, o admin digita os números e a simulação passa a usá-los.
+        à nossa turma ({turmaVagas} formandos: {tamanhoTurma} do efetivo + {turmaVagas - tamanhoTurma} a mais); quando o quadro oficial sair, o admin digita os números e a simulação passa a usá-los.
         É estimativa, não resultado oficial.
       </p>
     </section>
