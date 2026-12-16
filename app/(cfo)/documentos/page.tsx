@@ -569,8 +569,8 @@ export default async function DocumentosPage() {
   return (
     <main style={{ maxWidth: 860, margin: "0 auto", padding: "40px 20px 64px" }}>
       <div style={{ marginBottom: 8 }}>
-        <Link href="/inicio" style={{ fontSize: 13, fontWeight: 600, color: "var(--olive)", textDecoration: "none" }}>
-          ← Início
+        <Link href="/7pel" style={{ fontSize: 13, fontWeight: 600, color: "var(--olive)", textDecoration: "none" }}>
+          ← 7º Pelotão
         </Link>
       </div>
 
