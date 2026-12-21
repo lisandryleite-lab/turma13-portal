@@ -23,7 +23,7 @@ export default async function BatalhaoRankingPage({ params }: { params: Promise<
     const eu = l.userId === userId
     return (
       <li style={{ display: "flex", alignItems: "center", gap: 12, padding: "9px 14px", borderTop: "1px solid rgba(58,74,58,0.1)", background: eu ? "rgba(181,147,63,0.14)" : undefined }}>
-        <span style={{ width: 34, textAlign: "right", fontWeight: 700, fontSize: 13.5, color: "var(--ink-60)", fontVariantNumeric: "tabular-nums", flexShrink: 0 }}>{l.posicao != null ? `${l.posicao}º` : "—"}</span>
+        <span style={{ width: 34, textAlign: "right", fontWeight: 700, fontSize: 13.5, color: "var(--ink-60)", fontVariantNumeric: "tabular-nums", flexShrink: 0 }}>{l.posicao != null ? `${l.estimada ? "~" : ""}${l.posicao}º` : "—"}</span>
         <span style={{ flex: 1, minWidth: 0 }}>
           <span style={{ display: "block", fontWeight: 700, fontSize: 14.5, color: "var(--ink)" }}>
             {l.matricula} {l.nomeGuerra}{eu && <span style={{ color: "var(--gold)", fontWeight: 600 }}> · você</span>}

@@ -62,7 +62,7 @@ export default async function RankingOficialPage() {
         ) : (
           <>
             <AvisoEscolha />
-            <FormNotaFinal valorAtual={minha?.valor ?? null} posicao={minha?.posicao ?? null} total={dados.classificados} />
+            <FormNotaFinal valorAtual={minha?.valor ?? null} posicao={minha?.posicao ?? null} estimada={!!minha?.estimada} total={dados.classificados} />
 
             <section style={{ marginTop: 20, padding: 16, borderRadius: 16, background: "#fff", border: "1px solid rgba(181,147,63,0.45)", boxShadow: "0 2px 8px rgba(0,0,0,0.05)" }}>
               <h2 style={{ margin: 0, fontSize: 12, fontWeight: 700, color: "var(--ink-60)", textTransform: "uppercase", letterSpacing: "0.08em" }}>
@@ -156,7 +156,7 @@ export default async function RankingOficialPage() {
               <ol style={{ listStyle: "none", margin: 0, padding: 0, background: "#fff", borderRadius: 16, border: "1px solid rgba(181,147,63,0.45)", overflow: "hidden" }}>
                 {linhas.map(l => {
                   const eu = l.userId === userId
-                  const podio = l.posicao != null && l.posicao <= 3
+                  const podio = l.posicao != null && l.posicao <= 3 && !l.estimada
                   return (
                     <li key={l.userId} style={{
                       display: "flex", alignItems: "center", gap: 12, padding: "10px 14px",
@@ -167,13 +167,13 @@ export default async function RankingOficialPage() {
                         width: 34, height: 34, borderRadius: 999, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center",
                         fontWeight: 700, fontSize: 14, fontVariantNumeric: "tabular-nums",
                         background: podio ? "var(--gold)" : "rgba(58,74,58,0.08)", color: podio ? "#fff" : "var(--ink)",
-                      }}>{l.posicao != null ? `${l.posicao}º` : "—"}</span>
+                      }} title={l.estimada ? "posição estimada pela nota lançada" : undefined}>{l.posicao != null ? `${l.estimada ? "~" : ""}${l.posicao}º` : "—"}</span>
                       <span style={{ flex: 1, minWidth: 0 }}>
                         <span style={{ display: "block", fontWeight: 700, fontSize: 14.5, color: "var(--ink)" }}>
                           {l.matricula} {l.nomeGuerra}{eu && <span style={{ color: "var(--gold)", fontWeight: 600 }}> · você</span>}
                         </span>
                         <span style={{ display: "block", fontSize: 12, color: "var(--ink-60)" }}>
-                          {l.pelotao ? `${l.pelotao}º Pelotão` : "Pelotão não informado"}{l.pm ? " · já PM" : ""}{l.posicao == null ? " · fora da classificação oficial" : ""}
+                          {l.pelotao ? `${l.pelotao}º Pelotão` : "Pelotão não informado"}{l.pm ? " · já PM" : ""}{l.estimada ? " · aguardando nota final (posição estimada)" : l.posicao == null ? " · fora da classificação oficial" : ""}
                         </span>
                         {l.opcoes.length === 0
                           ? <span style={{ display: "block", fontSize: 11.5, color: "var(--ink-60)", fontStyle: "italic" }}>sem opções de batalhão</span>

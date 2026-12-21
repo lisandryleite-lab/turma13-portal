@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 
-export function FormNotaFinal({ valorAtual, posicao, total }: { valorAtual: number | null; posicao: number | null; total: number }) {
+export function FormNotaFinal({ valorAtual, posicao, estimada, total }: { valorAtual: number | null; posicao: number | null; estimada: boolean; total: number }) {
   const router = useRouter()
   const [valor, setValor] = useState(valorAtual != null ? String(valorAtual).replace(".", ",") : "")
   const [msg, setMsg] = useState("")
@@ -46,7 +46,11 @@ export function FormNotaFinal({ valorAtual, posicao, total }: { valorAtual: numb
       </div>
       {(posicao != null || valorAtual != null) && (
         <p style={{ margin: "10px 0 0", fontSize: 14, color: "var(--olive)", fontWeight: 600 }}>
-          {posicao != null ? <>Classificação oficial: {posicao}º de {total}</> : "Você não está na classificação oficial — entra na simulação depois dos classificados, pela nota."}
+          {posicao != null
+            ? estimada
+              ? <>Posição estimada pela sua nota: ~{posicao}º de {total + 1} (até sair a sua nota final oficial)</>
+              : <>Classificação oficial: {posicao}º de {total}</>
+            : "Você não está na classificação oficial — lance sua nota para ter uma posição estimada."}
           {valorAtual != null && <button type="button" onClick={remover} style={{ marginLeft: 10, background: "none", border: "none", color: "var(--ink-60)", fontSize: 12.5, textDecoration: "underline", cursor: "pointer" }}>
             remover
           </button>}

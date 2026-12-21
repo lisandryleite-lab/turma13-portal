@@ -7,7 +7,9 @@
 //   2. estimativa: quadro da escolha da T2 proporcional ao tamanho da turma
 //      (lib/simulacao-batalhao).
 // Ordem: CLASSIFICAÇÃO OFICIAL do CFO (tabela ClassificacaoOficial, PDF de dez/2026);
-// quem não está nela mas lançou nota entra depois, pela nota. A simulação percorre
+// quem não está nela (ex.: aguardando a nota final) mas lançou nota é ENCAIXADO
+// pela nota: fica antes do primeiro classificado que lançou nota menor que a dele
+// (posição marcada como estimada). Sem nota e sem classificação = fim da fila. A simulação percorre
 // essa ordem e cada aluno fica com a primeira das suas 3 opções que ainda tiver vaga.
 // Só entra quem marcou opções, então o quadro é parcial enquanto faltar gente.
 // Item 4.2 do edital (BG nº 233): quem já era PM não pode escolher a OME em que
@@ -24,8 +26,10 @@ export type LinhaRanking = {
   nomeGuerra: string
   matricula: number
   pelotao: number | null
-  /** posição na classificação oficial (null = fora dela) */
+  /** posição na classificação oficial; se `estimada`, posição aproximada pela nota lançada (null = sem nota e sem classificação) */
   posicao: number | null
+  /** true = fora da classificação oficial, posição estimada pela nota */
+  estimada: boolean
   /** já era PMPE antes do CFO (classificação oficial) */
   pm: boolean
   /** índice sequencial no ranking (0-based) */
@@ -109,6 +113,28 @@ async function omesAnteriores(): Promise<Map<string, string>> {
   }
 }
 
+type Membro = { userId: string; nomeGuerra: string; matricula: number; pelotao: number | null; valor: number | null; posicao: number | null; pm: boolean }
+
+/** Classificados na ordem oficial; quem está fora dela e lançou nota entra antes do primeiro
+ *  classificado com nota lançada menor (posição estimada = a dele). */
+function encaixarPelaNota(membros: Membro[]): (Membro & { estimada: boolean })[] {
+  const classificados = membros.filter(m => m.posicao != null).sort((a, b) => a.posicao! - b.posicao!)
+  const fora = membros.filter(m => m.posicao == null)
+  const comNota = fora.filter(m => m.valor != null).sort((a, b) => b.valor! - a.valor! || a.matricula - b.matricula)
+  const semNada = fora.filter(m => m.valor == null).sort((a, b) => a.matricula - b.matricula)
+  const ultimo = classificados.length ? classificados[classificados.length - 1].posicao! : 0
+
+  const res: (Membro & { estimada: boolean })[] = []
+  let j = 0
+  for (const c of classificados) {
+    while (j < comNota.length && c.valor != null && comNota[j].valor! > c.valor) res.push({ ...comNota[j++], posicao: c.posicao, estimada: true })
+    res.push({ ...c, estimada: false })
+  }
+  while (j < comNota.length) res.push({ ...comNota[j++], posicao: ultimo + 1, estimada: true })
+  for (const m of semNada) res.push({ ...m, estimada: false })
+  return res
+}
+
 export async function carregarRankingOficial(): Promise<DadosRankingOficial> {
   const tamanhoTurma = efetivoRanking()
 
@@ -165,8 +191,7 @@ export async function carregarRankingOficial(): Promise<DadosRankingOficial> {
   }
 
   // ranking + simulação
-  const ordenadas = notas.sort((a, b) =>
-    (a.posicao ?? Infinity) - (b.posicao ?? Infinity) || (b.valor ?? -1) - (a.valor ?? -1) || a.matricula - b.matricula)
+  const ordenadas = encaixarPelaNota(notas)
   const participantes = ordenadas
     .filter(n => (opcoesDe.get(n.userId)?.length ?? 0) > 0)
     .map(n => ({ userId: n.userId, opcoes: opcoesDe.get(n.userId)! }))
