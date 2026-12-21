@@ -73,7 +73,7 @@ export type MarcoCFO = { id: string; rotulo: string; artigo: "o" | "a"; inicio: 
 
 export const MARCOS_CFO: MarcoCFO[] = [
   { id: "mapom", rotulo: "MAPOM", artigo: "o", inicio: new Date("2026-11-23T00:00:00.000Z"), fim: new Date("2026-11-27T00:00:00.000Z"), nota: "23 a 27/11" },
-  { id: "escolha", rotulo: "escolha do batalhão", artigo: "a", inicio: new Date("2026-12-07T00:00:00.000Z"), nota: "data possível · 07/12/2026" },
+  { id: "escolha", rotulo: "escolha da OME", artigo: "a", inicio: new Date("2026-12-23T00:00:00.000Z"), nota: "23/12 · 8h · Auditório da FCAS" },
   { id: "fotos", rotulo: "fotos da formatura", artigo: "a", inicio: new Date("2026-12-15T00:00:00.000Z"), nota: "15/12 · 04h" },
   { id: "culto", rotulo: "solenidade escolar e religiosa", artigo: "a", inicio: new Date("2026-12-28T00:00:00.000Z") },
   { id: "baile", rotulo: "baile", artigo: "o", inicio: new Date("2027-01-23T00:00:00.000Z") },

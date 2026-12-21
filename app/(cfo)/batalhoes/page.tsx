@@ -6,6 +6,7 @@ import { carregarLevantamento, PLANILHA_URL } from "@/lib/levantamento-ome"
 import { BATALHOES_BASE, FORMULARIO_DAG_URL, foraDoLevantamento, nomeCurto, type AspirantadoFicha } from "@/lib/batalhoes-base"
 import { BatalhoesClient, type CardBatalhao, type Pendente } from "./batalhoes-client"
 import { MapaAIS } from "./mapa-ais"
+import { carregarRankingOficial } from "@/lib/ranking-oficial"
 
 export const dynamic = "force-dynamic"
 
@@ -14,14 +15,16 @@ export default async function BatalhoesPage() {
   if (!session?.user) redirect("/login")
   const minhaMat = session.user.matricula
 
-  const [respostas, opms, usuarios] = await Promise.all([
+  const [respostas, opms, usuarios, ro] = await Promise.all([
     carregarLevantamento(),
     prisma.oPM.findMany({ where: { especial: false }, include: { info: true, _count: { select: { mural: true } } } }),
     prisma.user.findMany({
       where: { matricula: { gt: 0 } },
       select: { matricula: true, nomeGuerra: true, pelotao: true, turma: true, ativo: true, isAdmin: true },
     }),
+    carregarRankingOficial(),
   ])
+  const quadroDe = new Map(ro.quadro.map(q => [q.sigla, q]))
   const pelotaoDe = new Map(usuarios.map(u => [u.matricula, u.pelotao]))
   // alunos da CIA que devem responder (exclui admin, contas de teste, desistentes e 7º pelotão)
   const alunos = usuarios.filter(u => u.turma === 3 && u.ativo && !u.isAdmin && u.matricula < 900 && !foraDoLevantamento(u.matricula, u.pelotao))
@@ -38,6 +41,12 @@ export default async function BatalhoesPage() {
       t1: (opm?.info?.aspirantado as AspirantadoFicha | null)?.t1 ?? 0,
       t2: (opm?.info?.aspirantado as AspirantadoFicha | null)?.t2 ?? 0,
       mensagens: opm?._count.mural ?? 0,
+      vagasT3: opm?.vagasPrevistas ?? null,
+      sim: (() => {
+        const q = quadroDe.get(b.sigla)
+        if (!q) return null
+        return { primeira: q.primeira, ocupadas: q.ocupadas, vagas: q.vagas, lotado: q.corte != null, ultimo: q.ultimo }
+      })(),
     }
   })
   const pendentes: Pendente[] = alunos
@@ -67,7 +76,7 @@ export default async function BatalhoesPage() {
         planilhaOk={respostas !== null}
         planilhaUrl={PLANILHA_URL}
         formularioUrl={FORMULARIO_DAG_URL}
-        mapa={<MapaAIS batalhoes={cards.map(c => ({ sigla: c.sigla, slug: c.slug, opcao1: c.opcao1 }))} respondentes={lista.length} minha1={minha?.opcao1 ?? null} embutido />}
+        mapa={<MapaAIS batalhoes={cards.map(c => ({ sigla: c.sigla, slug: c.slug, opcao1: c.opcao1, vagasT3: c.vagasT3 }))} respondentes={lista.length} minha1={minha?.opcao1 ?? null} embutido />}
       />
       <footer style={{ marginTop: 40, fontSize: 13, color: "var(--ink-60)", textAlign: "center" }}>Desenvolvido por AL CFO PM 108 LISANDRY</footer>
     </main>

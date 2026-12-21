@@ -9,6 +9,25 @@ export type CardBatalhao = {
   sigla: string; slug: string; nome: string; sede: string; municipio: string
   opcao1: number; opcao2: number; comandante: string | null; mensagens: number
   t1: number; t2: number
+  /** vagas oficiais da escolha da T3 (BG nº 233); null = ainda não carregadas */
+  vagasT3: number | null
+  /** simulação do Ranking oficial (classificação oficial + opções marcadas no portal) */
+  sim: { primeira: number; ocupadas: number; vagas: number; lotado: boolean; ultimo: { posicao: number | null; estimada: boolean; nota: number | null; exata: boolean } | null } | null
+}
+
+const fmtN = (v: number) => v.toLocaleString("pt-BR", { minimumFractionDigits: 3, maximumFractionDigits: 4 })
+/** Corte da simulação da T3: posição e nota do último que entrou (só quando o batalhão lota). */
+function CorteT3({ c }: { c: CardBatalhao }) {
+  const s = c.sim
+  if (!s || !s.ultimo) return <span style={{ color: "var(--ink-60)" }}>—</span>
+  if (!s.lotado) return <span style={{ color: "var(--ink-60)", fontSize: 12 }}>sobra vaga ({s.ocupadas}/{s.vagas})</span>
+  const u = s.ultimo
+  return (
+    <span>
+      <strong>{u.posicao != null ? `${u.estimada ? "~" : ""}${u.posicao}º` : "—"}</strong>
+      <span style={{ display: "block", fontSize: 11, color: "var(--ink-60)" }}>{u.nota != null ? `nota ${u.exata ? "" : "≈ "}${fmtN(u.nota)}` : "nota não lançada"}</span>
+    </span>
+  )
 }
 export type Pendente = { mat: number; nome: string; pelotao: number | null }
 
@@ -39,7 +58,7 @@ const td: React.CSSProperties = { padding: "10px", borderTop: "1px solid var(--s
 type Ordem = "turma" | "vagas" | "disputa" | "diarias" | "seguranca"
 const ORDENS: { id: Ordem; rot: string }[] = [
   { id: "turma", rot: "Mais escolhidos pela turma" },
-  { id: "vagas", rot: "Mais vagas (T2)" },
+  { id: "vagas", rot: "Mais vagas (T3)" },
   { id: "disputa", rot: "Mais disputados (T1+T2)" },
   { id: "diarias", rot: "Mais diárias" },
   { id: "seguranca", rot: "Menor violência" },
@@ -106,7 +125,7 @@ export function BatalhoesClient({ cards, respondentes, respondentesDaCia, totalA
   const [tMin, tMax] = [Math.min(...taxas), Math.max(...taxas)]
 
   const linhas = useMemo(() => {
-    const v = (c: CardBatalhao) => ordem === "turma" ? c.opcao1 : ordem === "vagas" ? (REM[c.sigla]?.vagasT2 ?? 0)
+    const v = (c: CardBatalhao) => ordem === "turma" ? c.opcao1 : ordem === "vagas" ? (c.vagasT3 ?? REM[c.sigla]?.vagasT2 ?? 0)
       : ordem === "disputa" ? -(disputa(REM[c.sigla]) ?? 9) : ordem === "diarias" ? (REM[c.sigla]?.diarias?.total ?? 0)
       : -(CRIME[c.sigla]?.cvli.taxa2025 ?? 999)
     return [...cards].sort((a, b) => v(b) - v(a) || numero(a.sigla) - numero(b.sigla))
@@ -123,6 +142,16 @@ export function BatalhoesClient({ cards, respondentes, respondentesDaCia, totalA
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+      {/* Escolha oficial da T3 (BG nº 233) */}
+      <Link href="/ranking-oficial" style={{ ...cartao, display: "block", textDecoration: "none", color: "var(--ink)", background: "#fbf7ec", border: "1px solid rgba(181,147,63,0.45)" }}>
+        <div style={{ fontSize: 11, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--ink-60)", fontWeight: 700 }}>Escolha oficial da OME · BG nº 233</div>
+        <div style={{ fontSize: 14.5, marginTop: 4, lineHeight: 1.5 }}>
+          <strong>23/12/2026, 8h, Auditório da FCAS</strong> · <strong>202 vagas</strong> · escolha pela classificação oficial.
+          Quem já é PM não pode escolher a OME em que serviu antes do CFO (item 4.2).
+        </div>
+        <div style={{ fontSize: 13, marginTop: 6, color: "var(--olive)", fontWeight: 700 }}>Marque suas 3 opções e veja a simulação no Ranking oficial ›</div>
+      </Link>
+
       {/* Minha escolha */}
       <section style={{ ...cartao, background: "#3a4a3a", color: "#fff", border: "none", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
         <div>
@@ -172,8 +201,8 @@ export function BatalhoesClient({ cards, respondentes, respondentesDaCia, totalA
                   <div style={{ height: "100%", width: `${(c.opcao1 / maxOp1) * 100}%`, borderRadius: 99, background: "var(--gold)" }} />
                 </div>
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 6 }}>
-                  <div><div style={rotulo}>Vagas T2</div><strong style={{ fontSize: 15 }}>{r?.vagasT2 ?? "—"}</strong></div>
-                  <div><div style={rotulo}>Corte</div><Corte r={r} /></div>
+                  <div><div style={rotulo}>Vagas T3</div><strong style={{ fontSize: 15 }}>{c.vagasT3 ?? "—"}</strong><div style={{ fontSize: 10.5, color: "var(--ink-60)" }}>T2: {r?.vagasT2 ?? "—"}</div></div>
+                  <div><div style={rotulo}>Corte T3 (sim.)</div><CorteT3 c={c} /></div>
                   <div><div style={rotulo}>Diárias</div><strong style={{ fontSize: 13.5 }}>{r?.diarias ? mi(r.diarias.total).replace("R$ ", "") : "—"}</strong></div>
                   <div><div style={rotulo}>CVLI</div><strong style={{ fontSize: 13.5 }}><span style={{ display: "inline-block", width: 8, height: 8, borderRadius: 99, marginRight: 4, background: corCvli(tMax > tMin ? (t - tMin) / (tMax - tMin) : 0) }} />{t.toLocaleString("pt-BR")}</strong></div>
                 </div>
@@ -186,7 +215,7 @@ export function BatalhoesClient({ cards, respondentes, respondentesDaCia, totalA
         <div className="hidden sm:block" style={{ overflowX: "auto" }}>
           <table style={{ width: "100%", borderCollapse: "collapse" }}>
             <thead><tr>
-              <th style={th}>Batalhão</th><th style={th}>Turma (1ª opção)</th><th style={th}>Vagas T2</th><th style={th}>Corte</th><th style={th}>Diárias 2026</th><th style={th}>CVLI /100 mil</th>
+              <th style={th}>Batalhão</th><th style={th}>Turma (1ª opção)</th><th style={th}>Vagas T3</th><th style={th}>Corte T3 (simulação)</th><th style={th}>Corte T1/T2</th><th style={th}>Diárias 2026</th><th style={th}>CVLI /100 mil</th>
             </tr></thead>
             <tbody>
               {exibidas.map(c => {
@@ -202,7 +231,8 @@ export function BatalhoesClient({ cards, respondentes, respondentesDaCia, totalA
                       </span>
                       <strong>{c.opcao1}</strong> <span style={{ color: "var(--ink-60)", fontSize: 12 }}>{pct(c.opcao1, respondentes).toLocaleString("pt-BR")}%</span>
                     </td>
-                    <td style={td}>{r?.vagasT2 ?? "—"}</td>
+                    <td style={td}><strong>{c.vagasT3 ?? "—"}</strong><span style={{ color: "var(--ink-60)", fontSize: 11 }}> (T2: {r?.vagasT2 ?? "—"})</span></td>
+                    <td style={td}><CorteT3 c={c} /></td>
                     <td style={td}><Corte r={r} /></td>
                     <td style={td}>{r?.diarias ? mi(r.diarias.total) : "—"}</td>
                     <td style={td}>
@@ -227,7 +257,7 @@ export function BatalhoesClient({ cards, respondentes, respondentesDaCia, totalA
         </div>
         {verLegenda && <p style={{ margin: "10px 0 0", fontSize: 11.5, color: "var(--ink-60)", lineHeight: 1.6 }}>
           <strong>Pior classificado que vimos:</strong> {(["T2", "T1"] as const).map((t, i) => ULTIMO[t] && <span key={t}>{i > 0 && " · "}{t} {ULTIMO[t]![1]}º no <strong>{ULTIMO[t]![0]}</strong></span>)}.{" "}
-          <strong>Corte</strong>: classificação do último aspirante da turma visto no batalhão (T2 de 1º a 182º; embaixo, a T1, de 1º a 148º) — quanto menor, mais disputado. Em cinza: menos de {AMOSTRA_MIN} aspirantes na amostra. “Mais disputados” junta T1 e T2: média do corte em % de cada turma, ignorando as amostras em cinza. A amostra só tem quem recebeu função publicada no BGSDS.
+          <strong>Vagas T3</strong>: quadro oficial do BG nº 233 (21/12/2026), 202 vagas; escolha em 23/12, 8h, Auditório da FCAS. <strong>Corte T3 (simulação)</strong>: posição na classificação oficial e nota lançada do último que entraria, pela simulação do Ranking oficial (só conta quem marcou opções no portal; “≈” = nota do último que lançou nota). <strong>Corte T1/T2</strong>: classificação do último aspirante da turma visto no batalhão (T2 de 1º a 182º; embaixo, a T1, de 1º a 148º) — quanto menor, mais disputado. Em cinza: menos de {AMOSTRA_MIN} aspirantes na amostra. “Mais disputados” junta T1 e T2: média do corte em % de cada turma, ignorando as amostras em cinza. A amostra só tem quem recebeu função publicada no BGSDS.
           <strong> Diárias</strong>: pagas em 2026 citando o batalhão (todo o efetivo).
           <strong> CVLI</strong>: mortes violentas por 100 mil habitantes (2025) e variação jan–set 2026. * dado do município inteiro (Recife ou Jaboatão).
           Fontes: <a href="https://www.sds.pe.gov.br/estatisticas/crimes-violentos-letais-intencionais" target="_blank" rel="noopener noreferrer" style={{ color: "var(--olive)" }}>SDS</a>, <a href="https://sidra.ibge.gov.br/tabela/4709" target="_blank" rel="noopener noreferrer" style={{ color: "var(--olive)" }}>IBGE</a>, quadro de vagas da escolha da T2 e boletins da SDS · <a href={planilhaUrl} target="_blank" rel="noopener noreferrer" style={{ color: "var(--olive)" }}>planilha da DAG</a>.
@@ -255,7 +285,7 @@ export function BatalhoesClient({ cards, respondentes, respondentesDaCia, totalA
               <Link key={c.slug} href={`/batalhoes/${c.slug}`} style={{ ...cartao, padding: 14, textDecoration: "none", color: "var(--ink)", border: meu ? "1.5px solid var(--gold)" : cartao.border }}>
                 <div style={{ fontFamily: "var(--serif-cfo)", fontWeight: 700, fontSize: "1.2rem", color: "var(--olive)" }}>{c.sigla}</div>
                 <div style={{ fontSize: 12.5, color: "var(--ink-60)", marginTop: 2 }}>{c.sede}, {c.municipio}</div>
-                <div style={{ fontSize: 12, marginTop: 8, color: "var(--ink-60)" }}>{c.opcao1} na 1ª opção · {REM[c.sigla]?.vagasT2 ?? "—"} vagas T2{c.mensagens > 0 ? ` · ${c.mensagens} 💬` : ""}</div>
+                <div style={{ fontSize: 12, marginTop: 8, color: "var(--ink-60)" }}>{c.opcao1} na 1ª opção · {c.vagasT3 ?? "—"} vagas T3{c.mensagens > 0 ? ` · ${c.mensagens} 💬` : ""}</div>
               </Link>
             )
           })}

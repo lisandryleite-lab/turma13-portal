@@ -8,6 +8,7 @@ import { LC470_URL, OUTRAS_REGRAS, PROMOCOES_EXTRAORDINARIAS, PROMOCOES_ORDINARI
 import { ESTATUTO_URL } from "@/lib/reserva-pmpe"
 import { Divisas, NOME_DIVISA } from "./divisas"
 import { CarreiraClient } from "./carreira-client"
+import { carregarRankingOficial } from "@/lib/ranking-oficial"
 
 export const dynamic = "force-dynamic"
 
@@ -52,8 +53,14 @@ function Tipo({ t }: { t: TipoPromocao }) {
 export default async function CarreiraPage() {
   const session = await auth()
   if (!session?.user) redirect("/login")
-  const turmaSize = efetivoRanking() // mapa mais recente sem o 7º PEL
-  const sugerida = await posicaoProvavel(session.user.id!, turmaSize)
+  // Classificação oficial do CFO (dez/2026) quando existir; senão, a estimativa pelas notas.
+  const ro = await carregarRankingOficial()
+  const oficial = ro.classificados > 0
+  const turmaSize = oficial ? ro.classificados : efetivoRanking() // mapa mais recente sem o 7º PEL
+  const minhaRO = ro.porUser.get(session.user.id!)
+  const sugerida = oficial && minhaRO?.posicao != null
+    ? Math.min(minhaRO.posicao, turmaSize)
+    : await posicaoProvavel(session.user.id!, turmaSize)
 
   return (
     <main style={{ maxWidth: 900, margin: "0 auto", padding: "32px 20px 40px" }}>
@@ -63,7 +70,7 @@ export default async function CarreiraPage() {
         Quando você chega a cada posto, com as regras da LC nº 470/2021, as vagas fixadas em lei e quem ocupa cada posto hoje. Mude as variáveis e veja o que muda.
       </p>
 
-      <CarreiraClient tamanhoTurma={Math.max(turmaSize, 1)} posicaoSugerida={sugerida} />
+      <CarreiraClient tamanhoTurma={Math.max(turmaSize, 1)} posicaoSugerida={sugerida} origem={oficial && minhaRO?.posicao != null ? (minhaRO.estimada ? "estimada" : "oficial") : "notas"} />
 
       <section style={{ ...caixa, marginTop: 16 }}>
         <h2 style={h2}>Como funcionam as promoções</h2>

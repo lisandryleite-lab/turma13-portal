@@ -8,7 +8,7 @@ import { baseDoSlug, linkMapa } from "@/lib/batalhoes-base"
 import { FONTE_UNIDADES, RECORTE_RECIFE, TIPOS_UNIDADE, UNIDADES_MAPA, type TipoUnidade, type UnidadeMapa } from "@/lib/pmpe-unidades"
 import { REM, disputa } from "./batalhoes-client"
 
-export type BatalhaoMapa = { sigla: string; slug: string; opcao1: number }
+export type BatalhaoMapa = { sigla: string; slug: string; opcao1: number; vagasT3?: number | null }
 
 type Modo = "areas" | "turma" | "disputa"
 const MODOS: { id: Modo; rot: string }[] = [
@@ -313,7 +313,7 @@ export function MapaAIS({ batalhoes, respondentes, minha1, embutido = false }: {
                   return (
                     <Link key={sig} href={`/batalhoes/${b.slug}`} style={{ padding: "5px 10px", borderRadius: 10, border: meu ? "1.5px solid var(--gold)" : "1px solid rgba(58,74,58,0.2)", fontSize: 13, textDecoration: "none", color: "var(--ink)", background: "#fff" }}>
                       <strong style={{ color: "var(--olive)" }}>{sig}{meu ? " ★" : ""}</strong>
-                      <span style={{ color: "var(--ink-60)", fontSize: 12 }}> · {b.opcao1} na 1ª · {rem?.vagasT2 ?? "—"} vagas T2 · corte {rem?.posT2 ? `${rem.posT2.pior}º` : "—"} ›</span>
+                      <span style={{ color: "var(--ink-60)", fontSize: 12 }}> · {b.opcao1} na 1ª · {b.vagasT3 ?? "—"} vagas T3 · corte T2 {rem?.posT2 ? `${rem.posT2.pior}º` : "—"} ›</span>
                     </Link>
                   )
                 })}

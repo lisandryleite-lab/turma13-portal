@@ -49,6 +49,8 @@ export default async function BatalhaoPage({ params }: { params: Promise<{ slug:
       <p style={{ margin: "0 0 20px", color: "var(--ink-60)", fontSize: 14.5 }}>{base.nome} · 📍 {base.sede}, {base.municipio}</p>
       <BatalhaoClient
         sigla={base.sigla}
+        vagasT3={opm.vagasPrevistas ?? null}
+        slug={base.slug}
         mapaUrl={linkMapa(base, info?.referenciaMapa)}
         mapaEmbutidoUrl={linkMapaEmbutido(base, info?.referenciaMapa)}
         isAdmin={isAdmin}

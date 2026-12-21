@@ -100,8 +100,8 @@ function Variacao({ v }: { v: number | null }) {
   return <span style={{ color: cor, fontWeight: 700 }}>{v > 0 ? "▲" : v < 0 ? "▼" : "="} {Math.abs(v)}%</span>
 }
 
-export function BatalhaoClient({ sigla, mapaUrl, mapaEmbutidoUrl, isAdmin, minhaMatricula, planilhaOk, info, bairros, links, fontes, operacoes, aspirantado, atualizadoEm, primeira, segunda, mural }: {
-  sigla: string; mapaUrl: string; mapaEmbutidoUrl: string; isAdmin: boolean; minhaMatricula: number; planilhaOk: boolean
+export function BatalhaoClient({ sigla, vagasT3, slug, mapaUrl, mapaEmbutidoUrl, isAdmin, minhaMatricula, planilhaOk, info, bairros, links, fontes, operacoes, aspirantado, atualizadoEm, primeira, segunda, mural }: {
+  sigla: string; vagasT3: number | null; slug: string; mapaUrl: string; mapaEmbutidoUrl: string; isAdmin: boolean; minhaMatricula: number; planilhaOk: boolean
   info: Record<ChaveFicha, string>; bairros: BairroFicha[]; links: LinkFicha[]; fontes: FonteFicha[]; operacoes: OperacaoFicha[]; aspirantado: AspirantadoFicha | null; atualizadoEm: string | null
   primeira: Pessoa[]; segunda: Pessoa[]; mural: Msg[]
 }) {
@@ -196,6 +196,7 @@ export function BatalhaoClient({ sigla, mapaUrl, mapaEmbutidoUrl, isAdmin, minha
             {aba === "resumo" && (
               <>
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 10, marginBottom: 18 }}>
+                  <a href={`/ranking-oficial/${slug}`} style={{ ...kpi, textDecoration: "none", color: "inherit", border: "1.5px solid var(--gold)" }}><div style={kpiNum}>{vagasT3 ?? "—"}</div><div style={kpiRot}>vagas na escolha da T3</div><div style={kpiSub}>BG nº 233 · 23/12 · ver simulação ›</div></a>
                   <div style={kpi}><div style={kpiNum}>{rem?.vagasT2 ?? "—"}</div><div style={kpiRot}>vagas na escolha da T2</div><div style={kpiSub}>quadro oficial, 28/06/2026</div></div>
                   <div style={kpi}><div style={kpiNum}>{rem?.posT2 ? `${rem.posT2.pior}º` : "—"}</div><div style={kpiRot}>corte na T2 (último colocado)</div><div style={kpiSub}>{rem?.posT1 ? `T1: ${rem.posT1.pior}º` : "T1: —"}{rem?.posT2 && rem.posT2.n < 3 ? " · poucos dados" : " · menor = mais disputado"}</div></div>
                   <div style={kpi}><div style={kpiNum}>{rem ? `${rem.pctT2}%` : "—"}</div><div style={kpiRot}>da T2 já com função</div><div style={kpiSub}>comando ou seção</div></div>

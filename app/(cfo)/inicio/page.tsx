@@ -23,7 +23,7 @@ const cards: {
   {
     label: "Ranking oficial",
     href: "/ranking-oficial",
-    nota: "Lance a nota final",
+    nota: "Classificação oficial · 202 vagas · escolha 23/12",
     bg: "gold",
     icon: (
       <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -50,7 +50,7 @@ const cards: {
   {
     label: "Escolha dos batalhões",
     href: "/batalhoes",
-    nota: "Escolha e conheça",
+    nota: "Vagas T3 oficiais e fichas",
     bg: "olive",
     icon: (
       <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>

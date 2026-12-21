@@ -37,7 +37,7 @@ const MOTIVO = {
 }
 const anos = (m: number) => { const a = m / 12; return a < 1 ? `${Math.round(m)} meses` : `${a.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} anos` }
 
-export function CarreiraClient({ tamanhoTurma, posicaoSugerida }: { tamanhoTurma: number; posicaoSugerida: number | null }) {
+export function CarreiraClient({ tamanhoTurma, posicaoSugerida, origem }: { tamanhoTurma: number; posicaoSugerida: number | null; origem: "oficial" | "estimada" | "notas" }) {
   const inicial: Parametros = { ...PADRAO, tamanhoTurma, posicao: Math.min(posicaoSugerida ?? Math.ceil(tamanhoTurma / 2), tamanhoTurma) }
   const [p, setP] = useState<Parametros>(inicial)
   const [cenario, setCenario] = useState("base")
@@ -86,7 +86,7 @@ export function CarreiraClient({ tamanhoTurma, posicaoSugerida }: { tamanhoTurma
             </div>
             <input type="range" min={1} max={p.tamanhoTurma} value={p.posicao} onChange={e => set("posicao", Number(e.target.value))} style={{ width: "100%", marginTop: 8, accentColor: "var(--olive)" }} aria-label="Classificação (deslizar)" />
             <div style={{ fontSize: 12, color: "var(--ink-60)" }}>
-              {posicaoSugerida ? <>Pelo seu ranking: <button onClick={() => set("posicao", posicaoSugerida)} style={{ background: "none", border: "none", padding: 0, color: "var(--olive)", fontWeight: 700, cursor: "pointer", fontFamily: "inherit", fontSize: 12, textDecoration: "underline" }}>{posicaoSugerida}º</button> (posição provável)</> : "Lance suas notas no Ranking para sugerir sua posição."}
+              {posicaoSugerida ? <>Pelo seu ranking: <button onClick={() => set("posicao", posicaoSugerida)} style={{ background: "none", border: "none", padding: 0, color: "var(--olive)", fontWeight: 700, cursor: "pointer", fontFamily: "inherit", fontSize: 12, textDecoration: "underline" }}>{posicaoSugerida}º</button> ({origem === "oficial" ? "classificação oficial" : origem === "estimada" ? "estimada pela nota final lançada" : "posição provável"})</> : "Lance suas notas no Ranking para sugerir sua posição."}
             </div>
           </div>
           <div>
