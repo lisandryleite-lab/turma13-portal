@@ -178,3 +178,16 @@ npm run db:seed       # seed inicial de alunos, disciplinas e escalas
 npm run dev           # Next.js dev server
 npm run build         # build de produção
 ```
+
+## Como trabalhar com a Lisandry
+- Esta pasta é só do portal CFO; guarda-roupa e site da família têm pastas próprias.
+- Responder em português, curto e direto, sem explicar código. Celular primeiro.
+- Pode commitar e publicar (push na `master`) sem perguntar; não incluir WIP alheia.
+- Começar com `git pull`. Depois de publicar, conferir o deploy (`vercel ls turma13-portal`).
+- Regra nova que ela pedir: anotar neste arquivo.
+
+## Escolha da OME (T3, dez/2026)
+- BG nº 233: 23/12/2026, 8h, Auditório da FCAS; 202 vagas em `OPM.vagasPrevistas`.
+- Classificação oficial na tabela `ClassificacaoOficial`; quem não está nela entra pela nota lançada (posição estimada).
+- Item 4.2: quem já era PM não escolhe a OME anterior (`PreferenciaOPM.omeAnteriorId`).
+- A Lisandry (108) aguarda a nota final; quando sair, incluir na classificação.
