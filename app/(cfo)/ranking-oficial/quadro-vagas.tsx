@@ -1,6 +1,5 @@
 import Link from "next/link"
 import type { BatalhaoQuadro, DadosRankingOficial, LinhaRanking } from "@/lib/ranking-oficial"
-import { fmtNota } from "@/lib/ranking-oficial"
 import { TOTAL_T2 } from "@/lib/simulacao-batalhao"
 import { VagasAdmin } from "./vagas-admin"
 
@@ -78,7 +77,7 @@ export function QuadroVagas({ dados, isAdmin, minha }: { dados: DadosRankingOfic
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginTop: 5, fontSize: 11, color: "var(--ink-60)", fontVariantNumeric: "tabular-nums" }}>
                 <span>
                   {b.fonte === "oficial" ? <strong style={{ color: "var(--olive)" }}>vagas oficiais</strong> : <>vagas estimadas (T2 teve {b.vagasT2 ?? "—"})</>}
-                  {" · "}{b.corte != null ? <>última nota que entrou: <strong style={{ color: "var(--ink)" }}>{fmtNota(b.corte)}</strong></> : "ainda sobra vaga"}
+                  {" · "}{b.corte != null ? <>último que entrou: <strong style={{ color: "var(--ink)" }}>{b.corte}º</strong></> : "ainda sobra vaga"}
                 </span>
                 {isAdmin && <VagasAdmin sigla={b.sigla} valor={b.fonte === "oficial" ? b.vagas : null} estimada={b.vagasEstimadas} />}
               </div>

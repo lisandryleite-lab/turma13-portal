@@ -446,6 +446,7 @@ model PreferenciaOPM {
   opcao1Id  String
   opcao2Id  String?
   opcao3Id  String?
+  omeAnteriorId String? // OME em que serviu antes do CFO (já PM) — vedada pelo item 4.2 do edital (BG 233)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -751,4 +752,16 @@ model EventoCalendario {
   createdAt DateTime @default(now())
 
   @@index([inicio])
+}
+
+// ── Classificação oficial do CFO (T3) — PDF "CLASSIFICAÇÃO CFO 2026" (dez/2026) ──
+// Uma linha por posição (1–183). userId liga ao aluno do portal (casado pelo nome completo).
+// `pm` = já era PMPE antes do CFO (item 4.2 do edital do BG 233: não pode escolher a última OME).
+// Tabela criada por prisma/sql/classificacao-oficial.sql (idempotente, roda no build).
+model ClassificacaoOficial {
+  posicao      Int     @id
+  nomeCompleto String
+  nomeGuerra   String
+  pm           Boolean @default(false)
+  userId       String? @unique
 }

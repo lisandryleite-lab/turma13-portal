@@ -1,5 +1,6 @@
 import { auth } from "@/lib/auth"
 import { redirect } from "next/navigation"
+import { BotaoSair } from "@/components/botao-sair"
 
 export default async function CfoLayout({ children }: { children: React.ReactNode }) {
   const session = await auth()
@@ -13,6 +14,7 @@ export default async function CfoLayout({ children }: { children: React.ReactNod
         color: "var(--ink)",
       }}
     >
+      <BotaoSair nome={session.user?.nomeGuerra} />
       {children}
     </div>
   )

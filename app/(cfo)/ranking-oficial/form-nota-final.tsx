@@ -44,12 +44,12 @@ export function FormNotaFinal({ valorAtual, posicao, total }: { valorAtual: numb
           {salvando ? "Salvando…" : valorAtual != null ? "Atualizar" : "Salvar"}
         </button>
       </div>
-      {posicao != null && (
+      {(posicao != null || valorAtual != null) && (
         <p style={{ margin: "10px 0 0", fontSize: 14, color: "var(--olive)", fontWeight: 600 }}>
-          Sua posição: {posicao}º de {total} lançamentos
-          <button type="button" onClick={remover} style={{ marginLeft: 10, background: "none", border: "none", color: "var(--ink-60)", fontSize: 12.5, textDecoration: "underline", cursor: "pointer" }}>
+          {posicao != null ? <>Classificação oficial: {posicao}º de {total}</> : "Você não está na classificação oficial — entra na simulação depois dos classificados, pela nota."}
+          {valorAtual != null && <button type="button" onClick={remover} style={{ marginLeft: 10, background: "none", border: "none", color: "var(--ink-60)", fontSize: 12.5, textDecoration: "underline", cursor: "pointer" }}>
             remover
-          </button>
+          </button>}
         </p>
       )}
       {msg && <p style={{ margin: "8px 0 0", fontSize: 13.5, color: msg.startsWith("✗") ? "var(--red)" : "var(--olive)" }}>{msg}</p>}

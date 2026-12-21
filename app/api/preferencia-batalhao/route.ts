@@ -9,6 +9,8 @@ const Salvar = z.object({
   opcao1: z.string().min(1, "escolha a 1ª opção"),
   opcao2: z.string().optional().nullable(),
   opcao3: z.string().optional().nullable(),
+  /** OME em que serviu antes do CFO (já PM) — vedada pelo item 4.2 do edital (BG nº 233) */
+  omeAnterior: z.string().optional().nullable(),
 })
 
 export const POST = rotaApi(async (req: NextRequest) => {
@@ -25,7 +27,13 @@ export const POST = rotaApi(async (req: NextRequest) => {
   const validos = await prisma.oPM.count({ where: { id: { in: preenchidos }, especial: false } })
   if (validos !== preenchidos.length) throw new ErroHttp(400, "Batalhão inválido")
 
-  const dados = { opcao1Id: ids[0]!, opcao2Id: ids[1], opcao3Id: ids[2] }
+  const anterior = b.omeAnterior || null
+  if (anterior) {
+    if (preenchidos.includes(anterior)) throw new ErroHttp(400, "A OME em que você serviu antes do CFO não pode ser escolhida (item 4.2 do edital)")
+    if (!(await prisma.oPM.count({ where: { id: anterior } }))) throw new ErroHttp(400, "OME anterior inválida")
+  }
+
+  const dados = { opcao1Id: ids[0]!, opcao2Id: ids[1], opcao3Id: ids[2], omeAnteriorId: anterior }
   const r = await prisma.preferenciaOPM.upsert({ where: { userId }, update: dados, create: { userId, ...dados } })
   return NextResponse.json(r)
 })

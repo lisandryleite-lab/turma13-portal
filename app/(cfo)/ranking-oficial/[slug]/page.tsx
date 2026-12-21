@@ -23,7 +23,7 @@ export default async function BatalhaoRankingPage({ params }: { params: Promise<
     const eu = l.userId === userId
     return (
       <li style={{ display: "flex", alignItems: "center", gap: 12, padding: "9px 14px", borderTop: "1px solid rgba(58,74,58,0.1)", background: eu ? "rgba(181,147,63,0.14)" : undefined }}>
-        <span style={{ width: 34, textAlign: "right", fontWeight: 700, fontSize: 13.5, color: "var(--ink-60)", fontVariantNumeric: "tabular-nums", flexShrink: 0 }}>{l.posicao}º</span>
+        <span style={{ width: 34, textAlign: "right", fontWeight: 700, fontSize: 13.5, color: "var(--ink-60)", fontVariantNumeric: "tabular-nums", flexShrink: 0 }}>{l.posicao != null ? `${l.posicao}º` : "—"}</span>
         <span style={{ flex: 1, minWidth: 0 }}>
           <span style={{ display: "block", fontWeight: 700, fontSize: 14.5, color: "var(--ink)" }}>
             {l.matricula} {l.nomeGuerra}{eu && <span style={{ color: "var(--gold)", fontWeight: 600 }}> · você</span>}
@@ -55,7 +55,7 @@ export default async function BatalhaoRankingPage({ params }: { params: Promise<
             ["Vagas", String(b.vagas), b.fonte === "oficial" ? "oficial" : "estimada"],
             ["Ocupadas", String(b.ocupadas), "na simulação"],
             ["Restam", b.restantes === 0 && b.vagas > 0 ? "0" : String(b.restantes), b.restantes === 0 && b.vagas > 0 ? "lotado" : "ainda há vaga"],
-            ["Corte", b.corte != null ? fmtNota(b.corte) : "aberto", b.corte != null ? "último que entrou" : "sem corte ainda"],
+            ["Corte", b.corte != null ? `${b.corte}º` : "aberto", b.corte != null ? "classificação do último que entrou" : "sem corte ainda"],
           ].map(([r, v, s]) => (
             <div key={r} style={{ padding: "10px 8px", borderRadius: 12, background: "#fff", border: "1px solid rgba(181,147,63,0.45)", textAlign: "center" }}>
               <div style={{ fontSize: 10.5, fontWeight: 700, color: "var(--ink-60)", textTransform: "uppercase", letterSpacing: "0.05em" }}>{r}</div>

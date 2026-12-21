@@ -6,9 +6,12 @@
 //      quando sair);
 //   2. estimativa: quadro da escolha da T2 proporcional ao tamanho da turma
 //      (lib/simulacao-batalhao).
-// A simulação percorre o ranking (nota maior primeiro) e cada aluno fica com a
-// primeira das suas 3 opções que ainda tiver vaga. Só entra quem lançou nota E
-// opções, então o quadro é parcial enquanto faltar gente.
+// Ordem: CLASSIFICAÇÃO OFICIAL do CFO (tabela ClassificacaoOficial, PDF de dez/2026);
+// quem não está nela mas lançou nota entra depois, pela nota. A simulação percorre
+// essa ordem e cada aluno fica com a primeira das suas 3 opções que ainda tiver vaga.
+// Só entra quem marcou opções, então o quadro é parcial enquanto faltar gente.
+// Item 4.2 do edital (BG nº 233): quem já era PM não pode escolher a OME em que
+// serviu antes do CFO (PreferenciaOPM.omeAnteriorId) — essa opção é ignorada.
 import { prisma } from "@/lib/prisma"
 import { efetivoRanking } from "@/lib/escalas-cia"
 import { historicoDe, simularAlocacao } from "@/lib/simulacao-batalhao"
@@ -16,12 +19,15 @@ import { baseDaSigla } from "@/lib/batalhoes-base"
 
 export type LinhaRanking = {
   userId: string
-  valor: number
+  /** nota final lançada pelo aluno (null = não lançou) */
+  valor: number | null
   nomeGuerra: string
   matricula: number
   pelotao: number | null
-  /** posição com empate (1, 2, 2, 4…) */
-  posicao: number
+  /** posição na classificação oficial (null = fora dela) */
+  posicao: number | null
+  /** já era PMPE antes do CFO (classificação oficial) */
+  pm: boolean
   /** índice sequencial no ranking (0-based) */
   idx: number
   /** siglas das opções, em ordem (sem as "especiais") */
@@ -46,7 +52,7 @@ export type BatalhaoQuadro = {
   qualquerOpcao: number
   ocupadas: number
   restantes: number
-  /** nota do último que entrou (null = ainda há vaga, ou ninguém entrou) */
+  /** classificação oficial do último que entrou (null = ainda há vaga, ou ninguém entrou / sem classificação) */
   corte: number | null
   alocados: LinhaRanking[]
   /** queriam este batalhão mas ficaram com outra opção (ou sem vaga), em ordem de nota */
@@ -63,6 +69,8 @@ export type DadosRankingOficial = {
   tamanhoTurma: number
   /** quantos lançaram nota */
   lancaram: number
+  /** quantos estão na classificação oficial (0 = ainda não carregada) */
+  classificados: number
   /** quantos lançaram nota E opções (entram na simulação) */
   simulados: number
 }
@@ -70,7 +78,7 @@ export type DadosRankingOficial = {
 export const slugDaSigla = (sigla: string) =>
   baseDaSigla(sigla)?.slug ?? sigla.toLowerCase().replace(/[^a-z0-9]+/g, "")
 
-export const fmtNota = (v: number) => v.toLocaleString("pt-BR", { minimumFractionDigits: 3, maximumFractionDigits: 4 })
+export const fmtNota = (v: number | null) => v == null ? "—" : v.toLocaleString("pt-BR", { minimumFractionDigits: 3, maximumFractionDigits: 4 })
 
 type OpmBruta = { id: string; sigla: string; nome: string; vagasPrevistas: number | null }
 
@@ -88,20 +96,45 @@ async function carregarOpms(): Promise<OpmBruta[]> {
   }
 }
 
+/** userId → sigla da OME em que serviu antes do CFO (item 4.2 do edital). Vazio se a coluna ainda não existe. */
+async function omesAnteriores(): Promise<Map<string, string>> {
+  try {
+    const rs = await prisma.preferenciaOPM.findMany({ where: { omeAnteriorId: { not: null } }, select: { userId: true, omeAnteriorId: true } })
+    if (rs.length === 0) return new Map()
+    const opms = await prisma.oPM.findMany({ where: { id: { in: rs.map(r => r.omeAnteriorId!) } }, select: { id: true, sigla: true } })
+    const sig = new Map(opms.map(o => [o.id, o.sigla]))
+    return new Map(rs.filter(r => sig.has(r.omeAnteriorId!)).map(r => [r.userId, sig.get(r.omeAnteriorId!)!]))
+  } catch {
+    return new Map()
+  }
+}
+
 export async function carregarRankingOficial(): Promise<DadosRankingOficial> {
   const tamanhoTurma = efetivoRanking()
 
-  let notas: { userId: string; valor: number; nomeGuerra: string; matricula: number; pelotao: number | null }[] = []
+  const notaDe = new Map<string, number>()
   let pronto = true
   try {
-    const regs = await prisma.notaFinalOficial.findMany({
-      where: { user: { turma: 3 } },
-      select: { userId: true, valor: true, user: { select: { nomeGuerra: true, matricula: true, pelotao: true } } },
-    })
-    notas = regs.map(r => ({ userId: r.userId, valor: r.valor, ...r.user }))
+    const regs = await prisma.notaFinalOficial.findMany({ where: { user: { turma: 3 } }, select: { userId: true, valor: true } })
+    for (const r of regs) notaDe.set(r.userId, r.valor)
   } catch {
     pronto = false
   }
+
+  const classDe = new Map<string, { posicao: number; pm: boolean }>()
+  try {
+    const cls = await prisma.classificacaoOficial.findMany({ where: { userId: { not: null } }, select: { userId: true, posicao: true, pm: true } })
+    for (const c of cls) classDe.set(c.userId!, { posicao: c.posicao, pm: c.pm })
+  } catch {
+    // tabela ainda não criada (prisma/sql/classificacao-oficial.sql roda no build)
+  }
+
+  const ids = [...new Set([...notaDe.keys(), ...classDe.keys()])]
+  const users = await prisma.user.findMany({ where: { id: { in: ids }, turma: 3 }, select: { id: true, nomeGuerra: true, matricula: true, pelotao: true } })
+  const notas = users.map(u => ({
+    userId: u.id, nomeGuerra: u.nomeGuerra, matricula: u.matricula, pelotao: u.pelotao,
+    valor: notaDe.get(u.id) ?? null, posicao: classDe.get(u.id)?.posicao ?? null, pm: classDe.get(u.id)?.pm ?? false,
+  }))
 
   const [opmsBrutas, prefs] = await Promise.all([
     carregarOpms(),
@@ -115,8 +148,11 @@ export async function carregarRankingOficial(): Promise<DadosRankingOficial> {
       },
     }),
   ])
+  const vedadaDe = await omesAnteriores()
   const opcoesDe = new Map(prefs.map(p => [p.userId,
-    [p.opcao1, p.opcao2, p.opcao3].filter((o): o is { sigla: string; especial: boolean } => !!o && !o.especial).map(o => o.sigla)]))
+    [p.opcao1, p.opcao2, p.opcao3]
+      .filter((o): o is { sigla: string; especial: boolean } => !!o && !o.especial && o.sigla !== vedadaDe.get(p.userId))
+      .map(o => o.sigla)]))
 
   // vagas por batalhão
   const vagas: Record<string, number> = {}
@@ -129,17 +165,17 @@ export async function carregarRankingOficial(): Promise<DadosRankingOficial> {
   }
 
   // ranking + simulação
-  const ordenadas = notas.sort((a, b) => b.valor - a.valor || a.matricula - b.matricula)
+  const ordenadas = notas.sort((a, b) =>
+    (a.posicao ?? Infinity) - (b.posicao ?? Infinity) || (b.valor ?? -1) - (a.valor ?? -1) || a.matricula - b.matricula)
   const participantes = ordenadas
     .filter(n => (opcoesDe.get(n.userId)?.length ?? 0) > 0)
     .map(n => ({ userId: n.userId, opcoes: opcoesDe.get(n.userId)! }))
   const alocacao = simularAlocacao(participantes, vagas)
 
-  const linhas: LinhaRanking[] = ordenadas.map((n, idx, arr) => {
+  const linhas: LinhaRanking[] = ordenadas.map((n, idx) => {
     const a = alocacao.get(n.userId)
     return {
       ...n,
-      posicao: arr.findIndex(x => x.valor === n.valor) + 1,
       idx,
       opcoes: opcoesDe.get(n.userId) ?? [],
       sim: a?.sigla ? { sigla: a.sigla, opcao: a.opcao! } : null,
@@ -159,7 +195,7 @@ export async function carregarRankingOficial(): Promise<DadosRankingOficial> {
       qualquerOpcao: linhas.filter(l => l.opcoes.includes(o.sigla)).length,
       ocupadas: alocados.length,
       restantes: Math.max(0, v - alocados.length),
-      corte: alocados.length >= v && alocados.length > 0 ? alocados[alocados.length - 1].valor : null,
+      corte: alocados.length >= v && alocados.length > 0 ? alocados[alocados.length - 1].posicao : null,
       alocados, fila,
     }
   })
@@ -168,7 +204,8 @@ export async function carregarRankingOficial(): Promise<DadosRankingOficial> {
     pronto, linhas, porUser,
     opms: opmsBrutas.map(o => ({ id: o.id, sigla: o.sigla })),
     quadro, tamanhoTurma,
-    lancaram: linhas.length,
+    lancaram: linhas.filter(l => l.valor != null).length,
+    classificados: classDe.size,
     simulados: participantes.length,
   }
 }
