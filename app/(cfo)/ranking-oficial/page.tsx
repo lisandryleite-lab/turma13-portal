@@ -110,7 +110,7 @@ export default async function RankingOficialPage() {
                               </td>
                               <td style={{ padding: 6 }}>{b?.vagas ?? "—"}<span style={{ color: "var(--ink-60)", fontSize: 10.5 }}> {b?.fonte === "oficial" ? "oficial" : "est."}</span></td>
                               <td style={{ padding: 6, fontWeight: 700, color: cabe ? "var(--olive)" : "var(--red)" }}>{antes}{b ? ` / ${b.vagas}` : ""}{cabe ? " · cabe" : " · não cabe"}</td>
-                              <td style={{ padding: 6 }}>{b?.corte != null ? `${b.corte}º` : "aberto"}</td>
+                              <td style={{ padding: 6 }}>{b?.corte != null ? `${b.corte}º` : "aberto"}{b?.ultimo?.nota != null && b.corte != null ? <span style={{ display: "block", fontSize: 10.5, color: "var(--ink-60)" }}>nota {b.ultimo.exata ? "" : "≈ "}{fmtNota(b.ultimo.nota)}</span> : null}</td>
                               <td style={{ padding: "6px 0 6px 6px" }}>{corteHist}</td>
                             </tr>
                           )

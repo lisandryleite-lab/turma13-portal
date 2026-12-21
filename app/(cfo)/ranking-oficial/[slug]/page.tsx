@@ -55,7 +55,7 @@ export default async function BatalhaoRankingPage({ params }: { params: Promise<
             ["Vagas", String(b.vagas), b.fonte === "oficial" ? "oficial" : "estimada"],
             ["Ocupadas", String(b.ocupadas), "na simulação"],
             ["Restam", b.restantes === 0 && b.vagas > 0 ? "0" : String(b.restantes), b.restantes === 0 && b.vagas > 0 ? "lotado" : "ainda há vaga"],
-            ["Corte", b.corte != null ? `${b.corte}º` : "aberto", b.corte != null ? "classificação do último que entrou" : "sem corte ainda"],
+            ["Corte", b.corte != null ? `${b.corte}º` : "aberto", b.ultimo ? (b.ultimo.nota != null ? `nota ${b.ultimo.exata ? "" : "≈ "}${fmtNota(b.ultimo.nota)}${b.corte != null ? "" : " (último até agora)"}` : "nota não lançada") : "sem corte ainda"],
           ].map(([r, v, s]) => (
             <div key={r} style={{ padding: "10px 8px", borderRadius: 12, background: "#fff", border: "1px solid rgba(181,147,63,0.45)", textAlign: "center" }}>
               <div style={{ fontSize: 10.5, fontWeight: 700, color: "var(--ink-60)", textTransform: "uppercase", letterSpacing: "0.05em" }}>{r}</div>

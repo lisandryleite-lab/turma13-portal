@@ -58,6 +58,9 @@ export type BatalhaoQuadro = {
   restantes: number
   /** classificação oficial do último que entrou (null = ainda há vaga, ou ninguém entrou / sem classificação) */
   corte: number | null
+  /** último que entrou até agora (mesmo com vaga sobrando): classificação e nota lançada.
+   *  nota = a do último que lançou nota entre os alocados; exata = foi o próprio último. */
+  ultimo: { posicao: number | null; estimada: boolean; nota: number | null; exata: boolean } | null
   alocados: LinhaRanking[]
   /** queriam este batalhão mas ficaram com outra opção (ou sem vaga), em ordem de nota */
   fila: LinhaRanking[]
@@ -111,6 +114,13 @@ async function omesAnteriores(): Promise<Map<string, string>> {
   } catch {
     return new Map()
   }
+}
+
+function ultimoDe(alocados: LinhaRanking[]): BatalhaoQuadro["ultimo"] {
+  if (alocados.length === 0) return null
+  const u = alocados[alocados.length - 1]
+  const comNota = [...alocados].reverse().find(l => l.valor != null)
+  return { posicao: u.posicao, estimada: u.estimada, nota: comNota?.valor ?? null, exata: comNota === u }
 }
 
 type Membro = { userId: string; nomeGuerra: string; matricula: number; pelotao: number | null; valor: number | null; posicao: number | null; pm: boolean }
@@ -221,6 +231,7 @@ export async function carregarRankingOficial(): Promise<DadosRankingOficial> {
       ocupadas: alocados.length,
       restantes: Math.max(0, v - alocados.length),
       corte: alocados.length >= v && alocados.length > 0 ? alocados[alocados.length - 1].posicao : null,
+      ultimo: ultimoDe(alocados),
       alocados, fila,
     }
   })
