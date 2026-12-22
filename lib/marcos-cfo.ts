@@ -24,7 +24,7 @@ export const MARCOS_LINHA: MarcoLinha[] = [
   { id: "escolha", rotulo: "Escolha da OME (lotação inicial)", data: "2026-12-23", nota: "8h · Auditório da FCAS · BG nº 233" },
   { id: "culto", rotulo: "Solenidade Escolar e Religiosa", data: "2026-12-28" },
   { id: "formatura", rotulo: "Formatura — Solenidade Militar", data: "2026-12-30" },
-  { id: "baile", rotulo: "Baile", data: "2027-01-23" },
+  { id: "baile", rotulo: "Baile das Espadas", data: "2027-01-23", nota: "22h · Classic Hall" },
 ]
 
 export type SituacaoMarco = "feito" | "agora" | "proximo" | "futuro"

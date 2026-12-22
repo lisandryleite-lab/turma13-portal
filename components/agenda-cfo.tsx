@@ -98,7 +98,7 @@ export function AgendaCFO() {
 
         <p style={{ margin: "10px 0 0", fontSize: 11, color: "var(--ink-60)", lineHeight: 1.45 }}>
           {OBS_DERBY} QCG = Quartel do Comando Geral · APMP = Academia de Polícia Militar · GI = Gabinete de Identificação.
-          Fonte: Cronograma Geral de Treinamentos – Derby (14 a 30/12/2026).
+          Fonte: cronograma de treinamentos e NS 3ª EMG nº 114/2026.
         </p>
       </div>
     </details>
