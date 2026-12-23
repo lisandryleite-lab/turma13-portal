@@ -1,6 +1,6 @@
-// Grava as vagas OFICIAIS da escolha de lotação inicial da T3 (CFO 1844.3) em OPM.vagasPrevistas.
-// Fonte: BG nº 233, de 21/12/1846 — 5.3.1 "Convocação de Alunos do CFO para escolha de OME
-// para Lotação Inicial" (escolha em 23/12/1846, 8h, Auditório da FCAS). Total: 184 vagas.
+// Grava as vagas OFICIAIS da escolha de lotação inicial da T3 (CFO 2024.3) em OPM.vagasPrevistas.
+// Fonte: BG nº 233, de 21/12/2026 — 5.3.1 "Convocação de Alunos do CFO para escolha de OME
+// para Lotação Inicial" (escolha em 23/12/2026, 8h, Auditório da FCAS). Total: 184 vagas.
 // Uso: npx tsx scripts/gravar-vagas-t3.ts          (só mostra)
 //      npx tsx scripts/gravar-vagas-t3.ts --gravar (grava)
 import "dotenv/config"

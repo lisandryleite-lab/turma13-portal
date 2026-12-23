@@ -10,15 +10,15 @@ import { historicoDe, corteNaTurma, TOTAL_T1, TOTAL_T2 } from "@/lib/simulacao-b
 
 export const dynamic = "force-dynamic"
 
-// Ranking oficial do CFO 1846: cada aluno lança a nota final oficial divulgada e
+// Ranking oficial do CFO 2026: cada aluno lança a nota final oficial divulgada e
 // todos veem a classificação com nome de guerra, matrícula, pelotão e opções de
 // batalhão. Abrange todo o CFO no portal (turma: 3). Empates dividem a posição.
 // Dados e simulação em lib/ranking-oficial.ts.
-// Aviso da escolha de lotação (edital no BG nº 233, de 21/12/1846).
+// Aviso da escolha de lotação (edital no BG nº 233, de 21/12/2026).
 function AvisoEscolha() {
   return (
     <div style={{ marginTop: 18, padding: "12px 14px", borderRadius: 12, background: "rgba(181,147,63,0.14)", border: "1px solid rgba(181,147,63,0.45)", fontSize: 13.5, lineHeight: 1.5, color: "var(--ink)" }}>
-      <strong>Escolha da OME: 23/12/1846, 8h, Auditório da FCAS</strong> (BG nº 233, de 21/12/1846).
+      <strong>Escolha da OME: 23/12/2026, 8h, Auditório da FCAS</strong> (BG nº 233, de 21/12/2026).
       A simulação já usa as <strong>184 vagas oficiais</strong> e a <strong>classificação oficial</strong>.
       Revise as suas 3 opções abaixo — dá para trocar quantas vezes quiser. Se você <strong>já era PM</strong>, marque a OME em que
       serviu antes do CFO: pelo item 4.2 do edital, ela não pode ser escolhida.

@@ -33,7 +33,7 @@ export type Pendente = { mat: number; nome: string; pelotao: number | null }
 
 type Pos = { melhor: number; pior: number; n: number } | null
 export type Rem = { vagasT2: number; posT1: Pos; posT2: Pos; diarias: { total: number } | null }
-type Crime = { cvli: { taxa1845: number; variacao: number | null }; compartilhado: string | null }
+type Crime = { cvli: { taxa2025: number; variacao: number | null }; compartilhado: string | null }
 export const REM = remuneracao.porBatalhao as Record<string, Rem>
 // Pior classificado de cada turma entre os aspirantes cruzados, e o batalhão para onde foi
 const ultimo = (t: "posT1" | "posT2") => Object.entries(REM).reduce<[string, number] | null>((m, [o, r]) => r[t] && (!m || r[t]!.pior > m[1]) ? [o, r[t]!.pior] : m, null)
@@ -121,13 +121,13 @@ export function BatalhoesClient({ cards, respondentes, respondentesDaCia, totalA
   const [verLegenda, setVerLegenda] = useState(false)
   const taxa = pct(respondentesDaCia, totalAlunos)
   const maxOp1 = Math.max(1, ...cards.map(c => c.opcao1))
-  const taxas = cards.map(c => CRIME[c.sigla]?.cvli.taxa1845 ?? 0)
+  const taxas = cards.map(c => CRIME[c.sigla]?.cvli.taxa2025 ?? 0)
   const [tMin, tMax] = [Math.min(...taxas), Math.max(...taxas)]
 
   const linhas = useMemo(() => {
     const v = (c: CardBatalhao) => ordem === "turma" ? c.opcao1 : ordem === "vagas" ? (c.vagasT3 ?? REM[c.sigla]?.vagasT2 ?? 0)
       : ordem === "disputa" ? -(disputa(REM[c.sigla]) ?? 9) : ordem === "diarias" ? (REM[c.sigla]?.diarias?.total ?? 0)
-      : -(CRIME[c.sigla]?.cvli.taxa1845 ?? 999)
+      : -(CRIME[c.sigla]?.cvli.taxa2025 ?? 999)
     return [...cards].sort((a, b) => v(b) - v(a) || numero(a.sigla) - numero(b.sigla))
   }, [cards, ordem])
   const exibidas = verTodos ? linhas : linhas.slice(0, VISIVEIS)
@@ -146,7 +146,7 @@ export function BatalhoesClient({ cards, respondentes, respondentesDaCia, totalA
       <Link href="/ranking-oficial" style={{ ...cartao, display: "block", textDecoration: "none", color: "var(--ink)", background: "#fbf7ec", border: "1px solid rgba(181,147,63,0.45)" }}>
         <div style={{ fontSize: 11, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--ink-60)", fontWeight: 700 }}>Escolha oficial da OME · BG nº 233</div>
         <div style={{ fontSize: 14.5, marginTop: 4, lineHeight: 1.5 }}>
-          <strong>23/12/1846, 8h, Auditório da FCAS</strong> · <strong>184 vagas</strong> · escolha pela classificação oficial.
+          <strong>23/12/2026, 8h, Auditório da FCAS</strong> · <strong>184 vagas</strong> · escolha pela classificação oficial.
           Quem já é PM não pode escolher a OME em que serviu antes do CFO (item 4.2).
         </div>
         <div style={{ fontSize: 13, marginTop: 6, color: "var(--olive)", fontWeight: 700 }}>Marque suas 3 opções e veja a simulação no Ranking oficial ›</div>
@@ -189,7 +189,7 @@ export function BatalhoesClient({ cards, respondentes, respondentesDaCia, totalA
         <div className="flex flex-col gap-2 sm:hidden">
           {exibidas.map(c => {
             const r = REM[c.sigla], cr = CRIME[c.sigla]
-            const t = cr?.cvli.taxa1845 ?? 0
+            const t = cr?.cvli.taxa2025 ?? 0
             const meu = minha?.opcao1 === c.sigla
             return (
               <Link key={c.slug} href={`/batalhoes/${c.slug}`} style={{ display: "block", padding: "12px 14px", borderRadius: 12, border: meu ? "1.5px solid var(--gold)" : "1px solid rgba(58,74,58,0.12)", textDecoration: "none", color: "var(--ink)" }}>
@@ -215,12 +215,12 @@ export function BatalhoesClient({ cards, respondentes, respondentesDaCia, totalA
         <div className="hidden sm:block" style={{ overflowX: "auto" }}>
           <table style={{ width: "100%", borderCollapse: "collapse" }}>
             <thead><tr>
-              <th style={th}>Batalhão</th><th style={th}>Turma (1ª opção)</th><th style={th}>Vagas T3</th><th style={th}>Corte T3 (simulação)</th><th style={th}>Corte T1/T2</th><th style={th}>Diárias 1846</th><th style={th}>CVLI /100 mil</th>
+              <th style={th}>Batalhão</th><th style={th}>Turma (1ª opção)</th><th style={th}>Vagas T3</th><th style={th}>Corte T3 (simulação)</th><th style={th}>Corte T1/T2</th><th style={th}>Diárias 2026</th><th style={th}>CVLI /100 mil</th>
             </tr></thead>
             <tbody>
               {exibidas.map(c => {
                 const r = REM[c.sigla], cr = CRIME[c.sigla]
-                const t = cr?.cvli.taxa1845 ?? 0
+                const t = cr?.cvli.taxa2025 ?? 0
                 const meu = minha?.opcao1 === c.sigla
                 return (
                   <tr key={c.slug}>
@@ -257,9 +257,9 @@ export function BatalhoesClient({ cards, respondentes, respondentesDaCia, totalA
         </div>
         {verLegenda && <p style={{ margin: "10px 0 0", fontSize: 11.5, color: "var(--ink-60)", lineHeight: 1.6 }}>
           <strong>Pior classificado que vimos:</strong> {(["T2", "T1"] as const).map((t, i) => ULTIMO[t] && <span key={t}>{i > 0 && " · "}{t} {ULTIMO[t]![1]}º no <strong>{ULTIMO[t]![0]}</strong></span>)}.{" "}
-          <strong>Vagas T3</strong>: quadro oficial do BG nº 233 (21/12/1846), 184 vagas; escolha em 23/12, 8h, Auditório da FCAS. <strong>Corte T3 (simulação)</strong>: posição na classificação oficial e nota lançada do último que entraria, pela simulação do Ranking oficial (só conta quem marcou opções no portal; “≈” = nota do último que lançou nota). <strong>Corte T1/T2</strong>: classificação do último aspirante da turma visto no batalhão (T2 de 1º a 182º; embaixo, a T1, de 1º a 148º) — quanto menor, mais disputado. Em cinza: menos de {AMOSTRA_MIN} aspirantes na amostra. “Mais disputados” junta T1 e T2: média do corte em % de cada turma, ignorando as amostras em cinza. A amostra só tem quem recebeu função publicada no BGSDS.
-          <strong> Diárias</strong>: pagas em 1846 citando o batalhão (todo o efetivo).
-          <strong> CVLI</strong>: mortes violentas por 100 mil habitantes (1845) e variação jan–set 1846. * dado do município inteiro (Recife ou Jaboatão).
+          <strong>Vagas T3</strong>: quadro oficial do BG nº 233 (21/12/2026), 184 vagas; escolha em 23/12, 8h, Auditório da FCAS. <strong>Corte T3 (simulação)</strong>: posição na classificação oficial e nota lançada do último que entraria, pela simulação do Ranking oficial (só conta quem marcou opções no portal; “≈” = nota do último que lançou nota). <strong>Corte T1/T2</strong>: classificação do último aspirante da turma visto no batalhão (T2 de 1º a 182º; embaixo, a T1, de 1º a 148º) — quanto menor, mais disputado. Em cinza: menos de {AMOSTRA_MIN} aspirantes na amostra. “Mais disputados” junta T1 e T2: média do corte em % de cada turma, ignorando as amostras em cinza. A amostra só tem quem recebeu função publicada no BGSDS.
+          <strong> Diárias</strong>: pagas em 2026 citando o batalhão (todo o efetivo).
+          <strong> CVLI</strong>: mortes violentas por 100 mil habitantes (2025) e variação jan–set 2026. * dado do município inteiro (Recife ou Jaboatão).
           Fontes: <a href="https://www.sds.pe.gov.br/estatisticas/crimes-violentos-letais-intencionais" target="_blank" rel="noopener noreferrer" style={{ color: "var(--olive)" }}>SDS</a>, <a href="https://sidra.ibge.gov.br/tabela/4709" target="_blank" rel="noopener noreferrer" style={{ color: "var(--olive)" }}>IBGE</a>, quadro de vagas da escolha da T2 e boletins da SDS · <a href={planilhaUrl} target="_blank" rel="noopener noreferrer" style={{ color: "var(--olive)" }}>planilha da DAG</a>.
         </p>}
       </section>
@@ -269,7 +269,7 @@ export function BatalhoesClient({ cards, respondentes, respondentesDaCia, totalA
         <span style={{ color: "var(--gold)", fontWeight: 700, fontSize: 18 }}>›</span>
       </Link>
       <Link href="/batalhoes/carreira" style={{ ...cartao, padding: "12px 16px", display: "flex", justifyContent: "space-between", alignItems: "center", textDecoration: "none", color: "var(--ink)", background: "#fbf7ec", border: "1px solid rgba(181,147,63,0.3)" }}>
-        <span style={{ fontSize: 13.5 }}><strong>Simulador de carreira:</strong> quando você chega a 1º Ten, Capitão, Major… pela sua classificação, com as regras de promoção da LC nº 470/1841.</span>
+        <span style={{ fontSize: 13.5 }}><strong>Simulador de carreira:</strong> quando você chega a 1º Ten, Capitão, Major… pela sua classificação, com as regras de promoção da LC nº 470/2021.</span>
         <span style={{ color: "var(--gold)", fontWeight: 700, fontSize: 18 }}>›</span>
       </Link>
 
