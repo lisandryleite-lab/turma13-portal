@@ -19,7 +19,7 @@ function AvisoEscolha() {
   return (
     <div style={{ marginTop: 18, padding: "12px 14px", borderRadius: 12, background: "rgba(181,147,63,0.14)", border: "1px solid rgba(181,147,63,0.45)", fontSize: 13.5, lineHeight: 1.5, color: "var(--ink)" }}>
       <strong>Escolha da OME: 23/12/2026, 8h, Auditório da FCAS</strong> (BG nº 233, de 21/12/2026).
-      A simulação já usa as <strong>202 vagas oficiais</strong> e a <strong>classificação oficial</strong>.
+      A simulação já usa as <strong>184 vagas oficiais</strong> e a <strong>classificação oficial</strong>.
       Revise as suas 3 opções abaixo — dá para trocar quantas vezes quiser. Se você <strong>já era PM</strong>, marque a OME em que
       serviu antes do CFO: pelo item 4.2 do edital, ela não pode ser escolhida.
     </div>
@@ -137,7 +137,7 @@ export default async function RankingOficialPage() {
             Depois da nota oficial: quem cabe em cada batalhão
           </h2>
           <p style={{ margin: "0 0 12px", fontSize: 13, color: "var(--ink-60)", lineHeight: 1.45 }}>
-            Simulação ao vivo com as 202 vagas oficiais (BG nº 233) e a classificação oficial do CFO: quem está mais acima ocupa a vaga primeiro. Só entra quem marcou as opções aqui.
+            Simulação ao vivo com as 184 vagas oficiais (BG nº 233) e a classificação oficial do CFO: quem está mais acima ocupa a vaga primeiro. Só entra quem marcou as opções aqui.
           </p>
 
           <input type="radio" name="ro-aba" id="ro-aba-vagas" className="ro-radio" defaultChecked />

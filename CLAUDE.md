@@ -187,7 +187,7 @@ npm run build         # build de produção
 - Regra nova que ela pedir: anotar neste arquivo.
 
 ## Escolha da OME (T3, dez/2026)
-- BG nº 233: 23/12/2026, 8h, Auditório da FCAS; 202 vagas em `OPM.vagasPrevistas`.
+- BG nº 233: 23/12/2026, 8h, Auditório da FCAS; 184 vagas em `OPM.vagasPrevistas` (eram 202; ver `prisma/sql/vagas-t3-184.sql`).
 - Classificação oficial na tabela `ClassificacaoOficial`; quem não está nela entra pela nota lançada (posição estimada).
 - Item 4.2: quem já era PM não escolhe a OME anterior (`PreferenciaOPM.omeAnteriorId`).
 - A Lisandry (108) aguarda a nota final; quando sair, incluir na classificação.

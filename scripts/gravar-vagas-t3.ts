@@ -1,6 +1,6 @@
 // Grava as vagas OFICIAIS da escolha de lotação inicial da T3 (CFO 2024.3) em OPM.vagasPrevistas.
 // Fonte: BG nº 233, de 21/12/2026 — 5.3.1 "Convocação de Alunos do CFO para escolha de OME
-// para Lotação Inicial" (escolha em 23/12/2026, 8h, Auditório da FCAS). Total: 202 vagas.
+// para Lotação Inicial" (escolha em 23/12/2026, 8h, Auditório da FCAS). Total: 184 vagas.
 // Uso: npx tsx scripts/gravar-vagas-t3.ts          (só mostra)
 //      npx tsx scripts/gravar-vagas-t3.ts --gravar (grava)
 import "dotenv/config"
@@ -14,8 +14,8 @@ const prisma = new PrismaClient({ adapter: new PrismaNeon({ connectionString: pr
 
 // número do batalhão → vagas (BPTur à parte)
 const VAGAS_BG233: Record<string, number> = {
-  "1": 15, "6": 17, "11": 18, "12": 15, "13": 18, "16": 17, "17": 13,
-  "18": 17, "19": 18, "20": 13, "25": 17, "26": 14, BPTUR: 10,
+  "1": 14, "6": 15, "11": 16, "12": 14, "13": 16, "16": 15, "17": 12,
+  "18": 16, "19": 16, "20": 12, "25": 16, "26": 13, BPTUR: 9,
 }
 
 function chave(sigla: string): string | null {
@@ -40,7 +40,7 @@ async function main() {
     if (gravar) await prisma.oPM.update({ where: { id: o.id }, data: { vagasPrevistas: v } })
   }
   const faltam = Object.keys(VAGAS_BG233).filter(k => !usadas.has(k))
-  console.log(`total casado = ${total} (BG: 202)`, faltam.length ? `FALTAM: ${faltam.join(", ")}` : "")
+  console.log(`total casado = ${total} (BG: 184)`, faltam.length ? `FALTAM: ${faltam.join(", ")}` : "")
   if (!gravar) console.log("(simulação — use --gravar)")
 }
 
