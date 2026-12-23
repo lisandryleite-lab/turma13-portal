@@ -23,7 +23,7 @@ const cards: {
   {
     label: "Ranking oficial",
     href: "/ranking-oficial",
-    nota: "Classificação oficial · 202 vagas · escolha 23/12",
+    nota: "Classificação oficial · 184 vagas · escolha 23/12",
     bg: "gold",
     icon: (
       <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -54,7 +54,7 @@ const cards: {
     bg: "olive",
     icon: (
       <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-        <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" />
+        <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.184 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" />
         <circle cx="12" cy="10" r="3" />
       </svg>
     ),
@@ -201,7 +201,7 @@ export default async function PortalCfoHome() {
             margin: 0,
           }}
         >
-          Portal CFO 2026
+          Portal CFO 1846
         </h1>
       </header>
 
