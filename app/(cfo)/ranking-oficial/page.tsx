@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma"
 import { FormNotaFinal, ApagarNotaAdmin } from "./form-nota-final"
 import { FormOpcoes } from "./form-opcoes"
 import { QuadroVagas } from "./quadro-vagas"
+import { ResultadoEscolha } from "./resultado-escolha"
 import { carregarRankingOficial, fmtNota } from "@/lib/ranking-oficial"
 import { historicoDe, corteNaTurma, TOTAL_T1, TOTAL_T2 } from "@/lib/simulacao-batalhao"
 
@@ -14,18 +15,6 @@ export const dynamic = "force-dynamic"
 // todos veem a classificação com nome de guerra, matrícula, pelotão e opções de
 // batalhão. Abrange todo o CFO no portal (turma: 3). Empates dividem a posição.
 // Dados e simulação em lib/ranking-oficial.ts.
-// Aviso da escolha de lotação (edital no BG nº 233, de 21/12/2026).
-function AvisoEscolha() {
-  return (
-    <div style={{ marginTop: 18, padding: "12px 14px", borderRadius: 12, background: "rgba(181,147,63,0.14)", border: "1px solid rgba(181,147,63,0.45)", fontSize: 13.5, lineHeight: 1.5, color: "var(--ink)" }}>
-      <strong>Escolha da OME: 23/12/2026, 8h, Auditório da FCAS</strong> (BG nº 233, de 21/12/2026).
-      A simulação já usa as <strong>184 vagas oficiais</strong> e a <strong>classificação oficial</strong>.
-      Revise as suas 3 opções abaixo — dá para trocar quantas vezes quiser. Se você <strong>já era PM</strong>, marque a OME em que
-      serviu antes do CFO: pelo item 4.2 do edital, ela não pode ser escolhida.
-    </div>
-  )
-}
-
 export default async function RankingOficialPage() {
   const session = await auth()
   if (!session?.user) redirect("/login")
@@ -50,6 +39,14 @@ export default async function RankingOficialPage() {
         <h1 style={{ fontFamily: "var(--serif-cfo)", color: "var(--olive)", fontSize: 28, fontWeight: 600, margin: "12px 0 4px" }}>
           Ranking oficial
         </h1>
+        <ResultadoEscolha />
+      </div>
+
+      <details style={{ width: "100%", marginTop: 24 }}>
+        <summary style={{ cursor: "pointer", textAlign: "center", fontSize: 13.5, fontWeight: 600, color: "var(--ink-60)" }}>
+          Notas, opções e simulação (antes da escolha)
+        </summary>
+      <div style={{ width: "100%", maxWidth: 560, margin: "12px auto 0" }}>
         <p style={{ margin: 0, fontSize: 14, color: "var(--ink-60)", lineHeight: 1.45 }}>
           Lance a sua <strong>nota final oficial</strong>, exatamente como foi divulgada, e as suas 3 opções de batalhão.
           A classificação e o quadro de vagas ficam visíveis para todo o CFO no portal.
@@ -61,7 +58,6 @@ export default async function RankingOficialPage() {
           </p>
         ) : (
           <>
-            <AvisoEscolha />
             <FormNotaFinal valorAtual={minha?.valor ?? null} posicao={minha?.posicao ?? null} estimada={!!minha?.estimada} total={dados.classificados} />
 
             <section style={{ marginTop: 20, padding: 16, borderRadius: 16, background: "#fff", border: "1px solid rgba(181,147,63,0.45)", boxShadow: "0 2px 8px rgba(0,0,0,0.05)" }}>
@@ -214,6 +210,7 @@ export default async function RankingOficialPage() {
           </div>
         </div>
       )}
+      </details>
     </main>
   )
 }

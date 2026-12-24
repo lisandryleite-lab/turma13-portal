@@ -23,7 +23,7 @@ const cards: {
   {
     label: "Ranking oficial",
     href: "/ranking-oficial",
-    nota: "Classificação oficial · 184 vagas · escolha 23/12",
+    nota: "Resultado da escolha das unidades",
     bg: "gold",
     icon: (
       <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
